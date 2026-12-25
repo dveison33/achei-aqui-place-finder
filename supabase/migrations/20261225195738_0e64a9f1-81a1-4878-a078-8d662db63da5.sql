@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS achei_private; GRANT USAGE ON SCHEMA achei_private TO anon,authenticated,service_role;
+ALTER FUNCTION public.has_role(uuid,public.app_role) SET SCHEMA achei_private;
+ALTER FUNCTION public.profissional_visivel(uuid) SET SCHEMA achei_private;
+ALTER FUNCTION public.criar_perfil() SET SCHEMA achei_private;
+ALTER FUNCTION public.criar_assinatura() SET SCHEMA achei_private;
+REVOKE ALL ON FUNCTION achei_private.criar_perfil(),achei_private.criar_assinatura() FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.validar_profissional() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF cardinality(NEW.fotos)>3 THEN RAISE EXCEPTION 'Limite de três fotos'; END IF; IF NEW.nome='' OR NEW.profissao='' OR NEW.whatsapp !~ '^[0-9]{10,15}$' THEN RAISE EXCEPTION 'Dados profissionais inválidos'; END IF; IF EXISTS(SELECT 1 FROM unnest(NEW.fotos) f WHERE f NOT IN (NEW.user_id::text||'/'||NEW.id::text||'/1',NEW.user_id::text||'/'||NEW.id::text||'/2',NEW.user_id::text||'/'||NEW.id::text||'/3')) THEN RAISE EXCEPTION 'Foto fora do cadastro'; END IF; IF TG_OP='UPDATE' THEN IF NEW.id<>OLD.id OR NEW.user_id<>OLD.user_id THEN RAISE EXCEPTION 'Não é permitido alterar o dono'; END IF; IF (NEW.aprovado IS DISTINCT FROM OLD.aprovado OR NEW.destaque IS DISTINCT FROM OLD.destaque) AND auth.role()<>'service_role' AND NOT achei_private.has_role(auth.uid(),'admin') THEN RAISE EXCEPTION 'Somente administrador altera aprovação e destaque'; END IF; END IF; RETURN NEW; END $$;
