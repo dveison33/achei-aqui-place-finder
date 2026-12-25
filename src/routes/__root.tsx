@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Header, Footer } from "@/components/directory-ui";
 import { Toaster } from "@/components/ui/sonner";
 
+import {SessionContext} from "@/lib/session-context";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -133,10 +134,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Header session={session}/>
+      <SessionContext.Provider value={session}><Header session={session}/>
       <Outlet />
       <Footer/>
-      <Toaster/>
+      <Toaster/></SessionContext.Provider>
     </QueryClientProvider>
   );
 }

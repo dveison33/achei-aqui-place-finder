@@ -1,0 +1,1 @@
+CREATE POLICY avaliacoes_profissional ON public.avaliacoes FOR SELECT TO authenticated USING(publicada AND EXISTS(SELECT 1 FROM public.profissionais p WHERE p.id=avaliacoes.profissional_id AND p.user_id=(SELECT auth.uid())));

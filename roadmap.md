@@ -1,7 +1,7 @@
-# Base Achei Aqui
-- [x] Criar e conferir tabelas, permissões e fotos no Supabase.
-- [x] Criar início, busca, perfil público e entrada por e-mail.
-- [x] Criar cadastro profissional e administração básica.
-- [x] Testar navegação pública, regras de apresentação e telas no celular.
-- [ ] Testar entrada real, envio de fotos, aprovação e pagamento — aguarda uma conta real, pois o Supabase externo não permite sessão de teste pelo Lovable.
-- [ ] Definir o primeiro administrador — aguarda uma conta real do usuário.
+# Complementos Achei Aqui
+- [x] Acrescentar aceite, situação e proteções de avaliações no Supabase sem apagar dados.
+- [x] Completar cadastro, administração, política de privacidade e avaliações.
+- [x] Verificar testes, RLS e navegação pública.
+- [ ] Testar aceite e horário, fotos, aprovação/recusa, pagamento, avaliações, respostas, denúncias e tentativas proibidas via RLS com contas reais de avaliador, profissional e admin — aguarda contas autenticadas.
+- [ ] Definir primeiro administrador — aguarda conta real do usuário.
+- [ ] Completar identificação e contato do responsável na política — aguarda dados do usuário.

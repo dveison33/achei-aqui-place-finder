@@ -4,3 +4,10 @@ export function publicListing(approved:boolean, subscription:{situacao:string; p
 export function averageRating(reviews:{nota:number;publicada:boolean}[]) { const published=reviews.filter(r=>r.publicada); return published.length ? published.reduce((sum,r)=>sum+r.nota,0)/published.length : null; }
 export function whatsappUrl(phone:string) { const digits=phone.replace(/\D/g,''); return `https://wa.me/${digits.length<=11?'55':''}${digits}`; }
 export function head(title:string,description='Encontre profissionais e comércios em Crateús-CE. O que você precisa está perto de você.') { return {meta:[{title:`${title} | Achei Aqui`},{name:'description',content:description},{property:'og:title',content:`${title} | Achei Aqui`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}; }
+
+export const consentSchema = z.object({ autorizou_divulgacao: z.literal(true) });
+export const reviewSchema = z.object({ profissional_id:z.string().uuid(), nota:z.number().int().min(1).max(5), comentario:z.string().trim().min(1).max(2000) });
+export const responseSchema = z.object({ avaliacao_id:z.string().uuid(), profissional_id:z.string().uuid(), resposta:z.string().trim().min(1).max(2000) });
+export const reportSchema = z.object({ profissional_id:z.string().uuid(), avaliacao_id:z.string().uuid().optional(), motivo:z.string().trim().min(1).max(2000) });
+export function canReview(userId:string, ownerId:string, existing:boolean) { return userId!==ownerId && !existing; }
+export function statusLabel(status:string) { return status==='aprovado'?'Aprovado':status==='recusado'?'Recusado':'Pendente'; }

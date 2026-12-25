@@ -1,0 +1,1 @@
+ALTER POLICY criar_profissional ON public.profissionais WITH CHECK(user_id=(SELECT auth.uid()) AND NOT aprovado AND NOT destaque AND situacao='pendente' AND autorizou_divulgacao AND aceite_em IS NOT NULL);

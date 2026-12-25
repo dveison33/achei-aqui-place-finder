@@ -1,0 +1,1 @@
+REVOKE ALL ON public.respostas_avaliacoes FROM anon,authenticated; GRANT SELECT ON public.respostas_avaliacoes TO anon; GRANT SELECT,INSERT ON public.respostas_avaliacoes TO authenticated; GRANT ALL ON public.respostas_avaliacoes TO service_role;

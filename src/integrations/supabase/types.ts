@@ -191,6 +191,7 @@ export type Database = {
       denuncias: {
         Row: {
           autor_id: string
+          avaliacao_id: string | null
           created_at: string
           id: string
           motivo: string
@@ -201,6 +202,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           autor_id: string
+          avaliacao_id?: string | null
           created_at?: string
           id?: string
           motivo: string
@@ -210,6 +212,7 @@ export type Database = {
         }
         Update: {
           autor_id?: string
+          avaliacao_id?: string | null
           created_at?: string
           id?: string
           motivo?: string
@@ -223,6 +226,13 @@ export type Database = {
             columns: ["autor_id"]
             isOneToOne: false
             referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "denuncias_avaliacao_id_fkey"
+            columns: ["avaliacao_id"]
+            isOneToOne: false
+            referencedRelation: "avaliacoes"
             referencedColumns: ["id"]
           },
           {
@@ -258,7 +268,9 @@ export type Database = {
       }
       profissionais: {
         Row: {
+          aceite_em: string | null
           aprovado: boolean
+          autorizou_divulgacao: boolean
           bairro: string
           categoria_id: string
           cidade_id: string
@@ -269,14 +281,18 @@ export type Database = {
           horario: string
           id: string
           nome: string
+          politica_versao: string | null
           profissao: string
+          situacao: string
           updated_at: string
           user_id: string
           whatsapp: string
         }
         ComputedFields: never
         Insert: {
+          aceite_em?: string | null
           aprovado?: boolean
+          autorizou_divulgacao?: boolean
           bairro?: string
           categoria_id: string
           cidade_id: string
@@ -287,13 +303,17 @@ export type Database = {
           horario?: string
           id?: string
           nome: string
+          politica_versao?: string | null
           profissao: string
+          situacao?: string
           updated_at?: string
           user_id: string
           whatsapp: string
         }
         Update: {
+          aceite_em?: string | null
           aprovado?: boolean
+          autorizou_divulgacao?: boolean
           bairro?: string
           categoria_id?: string
           cidade_id?: string
@@ -304,7 +324,9 @@ export type Database = {
           horario?: string
           id?: string
           nome?: string
+          politica_versao?: string | null
           profissao?: string
+          situacao?: string
           updated_at?: string
           user_id?: string
           whatsapp?: string
@@ -329,6 +351,59 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      respostas_avaliacoes: {
+        Row: {
+          autor_id: string
+          avaliacao_id: string
+          created_at: string
+          id: string
+          profissional_id: string
+          resposta: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id: string
+          avaliacao_id: string
+          created_at?: string
+          id?: string
+          profissional_id: string
+          resposta: string
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string
+          avaliacao_id?: string
+          created_at?: string
+          id?: string
+          profissional_id?: string
+          resposta?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "respostas_avaliacoes_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "respostas_avaliacoes_avaliacao_id_fkey"
+            columns: ["avaliacao_id"]
+            isOneToOne: true
+            referencedRelation: "avaliacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "respostas_avaliacoes_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
             referencedColumns: ["id"]
           },
         ]
