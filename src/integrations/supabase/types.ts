@@ -14,16 +14,366 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assinaturas: {
+        Row: {
+          created_at: string
+          id: string
+          pagamento_confirmado: boolean
+          profissional_id: string
+          situacao: string
+          updated_at: string
+          valido_ate: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          pagamento_confirmado?: boolean
+          profissional_id: string
+          situacao?: string
+          updated_at?: string
+          valido_ate?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          pagamento_confirmado?: boolean
+          profissional_id?: string
+          situacao?: string
+          updated_at?: string
+          valido_ate?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: true
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      avaliacoes: {
+        Row: {
+          autor_id: string
+          comentario: string
+          created_at: string
+          id: string
+          nota: number
+          profissional_id: string
+          publicada: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id: string
+          comentario?: string
+          created_at?: string
+          id?: string
+          nota: number
+          profissional_id: string
+          publicada?: boolean
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string
+          comentario?: string
+          created_at?: string
+          id?: string
+          nota?: number
+          profissional_id?: string
+          publicada?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avaliacoes_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avaliacoes_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categorias: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          nome: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cidades: {
+        Row: {
+          created_at: string
+          estado: string
+          id: string
+          nome: string
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          estado: string
+          id?: string
+          nome: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          estado?: string
+          id?: string
+          nome?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cliques: {
+        Row: {
+          created_at: string
+          id: string
+          profissional_id: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          profissional_id: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          profissional_id?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cliques_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      denuncias: {
+        Row: {
+          autor_id: string
+          created_at: string
+          id: string
+          motivo: string
+          profissional_id: string
+          situacao: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_id: string
+          created_at?: string
+          id?: string
+          motivo: string
+          profissional_id: string
+          situacao?: string
+          updated_at?: string
+        }
+        Update: {
+          autor_id?: string
+          created_at?: string
+          id?: string
+          motivo?: string
+          profissional_id?: string
+          situacao?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "denuncias_autor_id_fkey"
+            columns: ["autor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "denuncias_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      perfis: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          nome?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profissionais: {
+        Row: {
+          aprovado: boolean
+          bairro: string
+          categoria_id: string
+          cidade_id: string
+          created_at: string
+          descricao: string
+          destaque: boolean
+          fotos: string[]
+          horario: string
+          id: string
+          nome: string
+          profissao: string
+          updated_at: string
+          user_id: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado?: boolean
+          bairro?: string
+          categoria_id: string
+          cidade_id: string
+          created_at?: string
+          descricao?: string
+          destaque?: boolean
+          fotos?: string[]
+          horario?: string
+          id?: string
+          nome: string
+          profissao: string
+          updated_at?: string
+          user_id: string
+          whatsapp: string
+        }
+        Update: {
+          aprovado?: boolean
+          bairro?: string
+          categoria_id?: string
+          cidade_id?: string
+          created_at?: string
+          descricao?: string
+          destaque?: boolean
+          fotos?: string[]
+          horario?: string
+          id?: string
+          nome?: string
+          profissao?: string
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profissionais_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profissionais_cidade_id_fkey"
+            columns: ["cidade_id"]
+            isOneToOne: false
+            referencedRelation: "cidades"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profissionais_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      profissional_visivel: { Args: { _id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +500,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
