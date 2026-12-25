@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use the scaffolded TanStack Start web app and its `dev` script for the preview; the Supabase integration alone does not provide a runnable app.
+- Preserve the user-connected external Supabase integration when changing the app structure, so its existing service connection remains available.
