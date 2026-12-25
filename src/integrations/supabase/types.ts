@@ -17,6 +17,7 @@ export type Database = {
       assinaturas: {
         Row: {
           created_at: string
+          gratis_ate: string | null
           id: string
           pagamento_confirmado: boolean
           profissional_id: string
@@ -27,6 +28,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          gratis_ate?: string | null
           id?: string
           pagamento_confirmado?: boolean
           profissional_id: string
@@ -36,6 +38,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          gratis_ate?: string | null
           id?: string
           pagamento_confirmado?: boolean
           profissional_id?: string
