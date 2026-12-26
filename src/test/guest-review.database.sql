@@ -19,10 +19,8 @@ BEGIN
   EXECUTE 'SET LOCAL ROLE anon';
   SELECT count(*) INTO n FROM public.avaliacoes WHERE id=review_id;
   IF n<>0 THEN RAISE EXCEPTION 'Avaliação pendente exposta publicamente'; END IF;
-  denied:=false;
-  BEGIN PERFORM nome FROM public.avaliacoes_visitantes LIMIT 1;
-  EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
-  IF NOT denied THEN RAISE EXCEPTION 'Nome privado acessível ao visitante'; END IF;
+  SELECT count(nome) INTO n FROM public.avaliacoes_visitantes WHERE avaliacao_id=review_id;
+  IF n<>0 THEN RAISE EXCEPTION 'Nome pendente acessível ao visitante'; END IF;
   denied:=false;
   BEGIN PERFORM public.enviar_avaliacao_visitante(p,'Teste',5,'Direto',network,gen_random_uuid());
   EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;

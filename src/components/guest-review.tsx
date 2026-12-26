@@ -20,7 +20,7 @@ export function GuestReview({ id }: { id: string }) {
     setMessage(result.message);
     if (result.ok) qc.invalidateQueries({ queryKey: ['admin'] });
   }, onError: () => setMessage('Não foi possível enviar agora. Tente novamente mais tarde.') });
-  return <section className="mt-6"><h3 className="text-xl font-bold mb-3">Avaliar sem criar conta</h3><p className="text-sm text-muted-foreground mb-4">Informe somente seu nome, estrelas e comentário. Seu nome não aparece no perfil público. A avaliação depende da aprovação do administrador.</p>
+  return <section className="mt-6"><h3 className="text-xl font-bold mb-3">Avaliar sem criar conta</h3><p className="text-sm text-muted-foreground mb-4">Informe somente seu nome, estrelas e comentário. O administrador verá seu nome para moderação. Após a aprovação, seu nome aparecerá ao lado do comentário no perfil público.</p>
     <form aria-label="Avaliação sem conta" className="edit-form" onSubmit={e => {
       e.preventDefault();
       const f = new FormData(e.currentTarget);

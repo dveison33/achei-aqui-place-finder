@@ -16,3 +16,9 @@
 - [ ] Conferir operações no /admin com sessão administrativa real — sessão externa indisponível ao agente.
 - [x] Avaliações sem conta, limites de 10 por hora por rede e 1 por profissional em 24 horas, política e testes; dados temporários revertidos.
 - [ ] Conferir identificação de rede na hospedagem e aprovação/resposta no /admin com conta real — aguarda publicação pelo usuário e sessão externa.
+
+# Correções de avaliações
+- [x] Corrigir exclusão com vínculo em cascata e leitura somente do nome, mantendo dados existentes.
+- [x] Atualizar admin, comentário público, formulário e política.
+- [x] Verificar exclusão pelo admin, cascata, denúncias preservadas e RLS de nomes com dados temporários revertidos; textos no navegador e sete testes focados.
+- [ ] Conferir o clique de exclusão no /admin com sessão administrativa real — sessão externa indisponível ao agente; ação exercitada em teste de tela e exclusão verificada no banco com papel de admin.
