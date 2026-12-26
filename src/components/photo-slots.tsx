@@ -22,17 +22,17 @@ export function PhotoSlots({saved,pathOf,picked,cover,busy,onPick,onCover}:Props
   }
 
   return <div className="grid gap-2">
-    <strong className="text-xs">Fotos do negócio</strong>
-    <p className="text-sm">Até 3 fotos (JPG, PNG ou WebP, até 5 MB). Escolha qual é a capa. Elas são enviadas quando você tocar no botão final.</p>
-    <div className="photo-slots">{[1,2,3].map(slot=>{
+    <strong className="text-xs">Foto de capa e fotos do negócio</strong>
+    <p className="text-sm">Até 3 fotos (JPG, PNG ou WebP, até 5 MB). A foto de capa é a que aparece no anúncio. Elas são enviadas quando você tocar no botão final.</p>
+    <div className="photo-slots">{[cover??1,...[1,2,3].filter(n=>n!==(cover??1))].map((slot,index)=>{const name=index===0?'Foto de capa':`Foto do negócio ${index}`;
       const url=picked[slot]?local[slot]:picked[slot]===null?undefined:links.data?.find(i=>i.path===pathOf(slot))?.signedUrl;
       const has=!!picked[slot]||(picked[slot]!==null&&saved.includes(pathOf(slot)));
       return <div key={slot} className="photo-slot">
-        {url&&<img src={url} alt={`Foto ${slot}`}/>}
-        <span className="text-sm font-bold">Foto {slot}{cover===slot?' · capa':''}</span>
+        {url&&<img src={url} alt={name}/>}
+        <span className="text-sm font-bold">{name}</span>
         <label className="inline-flex min-h-12 items-center rounded-lg border px-4 text-sm font-semibold cursor-pointer focus-within:ring-2">
-          {has?'Trocar foto':'Escolher foto'}
-          <input className="sr-only" aria-label={`Escolher foto ${slot}`} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{choose(slot,e.target.files?.[0]);e.target.value='';}}/>
+          {has?'Trocar foto':index===0?'Escolher foto de capa':'Escolher foto'}
+          <input className="sr-only" aria-label={`Escolher: ${name}`} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{choose(slot,e.target.files?.[0]);e.target.value='';}}/>
         </label>
         {has&&cover!==slot&&<Button type="button" variant="outline" disabled={busy} onClick={()=>onCover(slot)}>Usar como capa</Button>}
         {has&&<Button type="button" variant="ghost" disabled={busy} onClick={()=>onPick(slot,null)}>Remover</Button>}
