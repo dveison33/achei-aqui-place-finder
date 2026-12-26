@@ -7,9 +7,9 @@ import {supabase} from '@/integrations/supabase/client';
 /** Fotos escolhidas e ainda não salvas: File = nova, null = remover, ausente = sem mudança. */
 export type Picked=Record<number,File|null|undefined>;
 type Props={saved:string[];pathOf:(slot:number)=>string;picked:Picked;cover:number|undefined;busy:boolean;
-  onPick:(slot:number,file:File|null)=>void;onCover:(slot:number)=>void};
+  onPick:(slot:number,file:File|null)=>void;onCover:(slot:number)=>void;part:'capa'|'fotos'};
 
-export function PhotoSlots({saved,pathOf,picked,cover,busy,onPick,onCover}:Props){
+export function PhotoSlots({saved,pathOf,picked,cover,busy,onPick,onCover,part}:Props){
   const links=useQuery({queryKey:['account','photos',...saved],enabled:saved.length>0,
     queryFn:async()=>(await supabase.storage.from('fotos-profissionais').createSignedUrls(saved,300)).data||[]});
   const local=useMemo(()=>Object.fromEntries(Object.entries(picked).flatMap(([slot,f])=>f?[[slot,URL.createObjectURL(f)]]:[])) as Record<string,string>,[picked]);
@@ -22,9 +22,9 @@ export function PhotoSlots({saved,pathOf,picked,cover,busy,onPick,onCover}:Props
   }
 
   return <div className="grid gap-2">
-    <strong className="text-xs">Foto de capa e fotos do negócio</strong>
-    <p className="text-sm">Até 3 fotos (JPG, PNG ou WebP, até 5 MB). A foto de capa é a que aparece no anúncio. Elas são enviadas quando você tocar no botão final.</p>
-    <div className="photo-slots">{[cover??1,...[1,2,3].filter(n=>n!==(cover??1))].map((slot,index)=>{const name=index===0?'Foto de capa':`Foto do negócio ${index}`;
+    <strong className="text-xs">{part==='capa'?'Foto de capa':'Fotos do negócio'}</strong>
+    <p className="text-sm">{part==='capa'?'É a imagem principal do seu anúncio.':'Até 4 fotos, além da capa.'} JPG, PNG ou WebP, até 5 MB.</p>
+    <div className="photo-slots">{[cover??1,...[1,2,3,4,5].filter(n=>n!==(cover??1))].map((slot,index)=>{if((part==='capa')!==(index===0))return null;const name=index===0?'Foto de capa':`Foto do negócio ${index}`;
       const url=picked[slot]?local[slot]:picked[slot]===null?undefined:links.data?.find(i=>i.path===pathOf(slot))?.signedUrl;
       const has=!!picked[slot]||(picked[slot]!==null&&saved.includes(pathOf(slot)));
       return <div key={slot} className="photo-slot">
