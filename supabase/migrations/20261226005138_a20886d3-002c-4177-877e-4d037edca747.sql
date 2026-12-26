@@ -1,0 +1,1 @@
+REVOKE ALL ON public.avaliacoes_visitantes FROM anon,authenticated;

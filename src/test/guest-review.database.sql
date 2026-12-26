@@ -15,6 +15,7 @@ BEGIN
   IF public.enviar_avaliacao_visitante(p,'Teste',4,'Décimo primeiro',network,gen_random_uuid())<>'rede' THEN RAISE EXCEPTION 'Décimo primeiro envio deveria ser bloqueado'; END IF;
   UPDATE public.avaliacoes_visitantes SET created_at=clock_timestamp()-interval '24 hours 1 minute' WHERE avaliacao_id=review_id;
   IF public.enviar_avaliacao_visitante(p,'Teste',4,'Novo dia',network,visitor)<>'ok' THEN RAISE EXCEPTION 'Após 24 horas deveria permitir novo envio'; END IF;
+  IF has_table_privilege('anon','public.avaliacoes_visitantes','SELECT') THEN RAISE EXCEPTION 'Permissão direta de leitura privada deve estar revogada'; END IF;
   EXECUTE 'SET LOCAL ROLE anon';
   SELECT count(*) INTO n FROM public.avaliacoes WHERE id=review_id;
   IF n<>0 THEN RAISE EXCEPTION 'Avaliação pendente exposta publicamente'; END IF;
