@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Link } from '@tanstack/react-router';
-import { Star } from 'lucide-react';
+import { StarPicker } from './stars';
 import { startGuestReview, sendGuestReview } from '@/lib/guest-review.functions';
 import { guestReviewSchema } from '@/lib/guest-review-rules';
 import { Input } from './ui/input';
@@ -29,7 +29,7 @@ export function GuestReview({ id }: { id: string }) {
       mutation.mutate({ data: parsed.data });
     }}>
       <label>Seu nome<Input name="nome" autoComplete="name" required minLength={2} maxLength={100} /></label>
-      <fieldset><legend className="text-sm font-semibold mb-2">Estrelas (1 a 5)</legend><div className="flex gap-2" role="group" aria-label="Escolha sua nota">{[1,2,3,4,5].map(n => <Button key={n} type="button" variant={rating === n ? 'default' : 'outline'} aria-pressed={rating === n} aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}`} className="min-h-12 min-w-12" onClick={() => setRating(n)}><Star size={20} fill={rating >= n ? 'currentColor' : 'none'}/><span className="sr-only">{n}</span></Button>)}</div></fieldset>
+      <StarPicker value={rating} onChange={setRating}/>
       <label>Seu comentário<Textarea name="comentario" required minLength={1} maxLength={2000} rows={4}/></label>
       <div hidden aria-hidden="true"><label>Deixe este campo vazio<Input name="website" tabIndex={-1} autoComplete="off" maxLength={200}/></label></div>
       <p className="text-xs text-muted-foreground">Até 10 avaliações por hora por rede e uma por profissional a cada 24 horas neste navegador. Não inclua telefone, e-mail ou dados de terceiros no comentário. <Link to="/privacidade" className="underline">Política de privacidade</Link></p>
