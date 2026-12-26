@@ -1,0 +1,14 @@
+DROP POLICY admin_categorias ON public.categorias;
+DROP POLICY categorias_publicas ON public.categorias;
+DROP POLICY categoria_do_cadastro ON public.categorias;
+CREATE POLICY categorias_publicas ON public.categorias FOR SELECT TO anon USING(NOT oculto);
+CREATE POLICY categorias_autenticadas ON public.categorias FOR SELECT TO authenticated USING(NOT oculto OR achei_private.has_role((SELECT auth.uid()),'admin') OR EXISTS(SELECT 1 FROM public.profissionais p WHERE p.categoria_id=categorias.id AND p.user_id=(SELECT auth.uid())));
+CREATE POLICY admin_criar_categoria ON public.categorias FOR INSERT TO authenticated WITH CHECK(achei_private.has_role((SELECT auth.uid()),'admin'));
+CREATE POLICY admin_editar_categoria ON public.categorias FOR UPDATE TO authenticated USING(achei_private.has_role((SELECT auth.uid()),'admin')) WITH CHECK(achei_private.has_role((SELECT auth.uid()),'admin'));
+DROP POLICY admin_cidades ON public.cidades;
+DROP POLICY cidades_publicas ON public.cidades;
+DROP POLICY cidade_do_cadastro ON public.cidades;
+CREATE POLICY cidades_publicas ON public.cidades FOR SELECT TO anon USING(NOT oculto);
+CREATE POLICY cidades_autenticadas ON public.cidades FOR SELECT TO authenticated USING(NOT oculto OR achei_private.has_role((SELECT auth.uid()),'admin') OR EXISTS(SELECT 1 FROM public.profissionais p WHERE p.cidade_id=cidades.id AND p.user_id=(SELECT auth.uid())));
+CREATE POLICY admin_criar_cidade ON public.cidades FOR INSERT TO authenticated WITH CHECK(achei_private.has_role((SELECT auth.uid()),'admin'));
+CREATE POLICY admin_editar_cidade ON public.cidades FOR UPDATE TO authenticated USING(achei_private.has_role((SELECT auth.uid()),'admin')) WITH CHECK(achei_private.has_role((SELECT auth.uid()),'admin'));

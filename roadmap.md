@@ -9,3 +9,9 @@
 - [x] Implementar publicação automática com três meses grátis, proteção de datas e atualização de textos.
 - [x] Verificar triggers e RLS com cadastro transacional revertido; prazo, vencimento e renovação; 19 testes; navegação pública no computador e celular.
 - [ ] Conferir visualmente a data grátis em Meu cadastro e os botões de Administração com sessão real — sessão do Supabase externo indisponível para o agente.
+
+# Ajustes de aplicativo e administração
+- [x] Manifesto, ícones, instrução e barra inferior verificados no navegador; instalação real no celular aguarda endereço publicado pelo usuário.
+- [x] Gestão de cidades e categorias sem exclusão, com RLS e testes temporários revertidos.
+- [ ] Conferir operações no /admin com sessão administrativa real — sessão externa indisponível ao agente.
+- [ ] Avaliações sem conta e política: aguarda confirmação do limite antispam próprio, que pode bloquear pessoas na mesma rede.

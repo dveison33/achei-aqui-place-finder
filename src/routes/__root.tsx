@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Header, Footer } from "@/components/directory-ui";
+import { MobileNavigation, InstallInstructions } from "@/components/mobile-navigation";
 import { Toaster } from "@/components/ui/sonner";
 
 import {SessionContext} from "@/lib/session-context";
@@ -86,7 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#24785b" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Achei Aqui" },
       { title: "Achei Aqui" },
       { name: "description", content: "Profissionais e comércios da sua cidade, pertinho de você." },
       { name: "author", content: "Lovable" },
@@ -103,6 +107,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icon-180.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -136,7 +142,9 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SessionContext.Provider value={session}><Header session={session}/>
       <Outlet />
+      <InstallInstructions/>
       <Footer/>
+      <MobileNavigation/>
       <Toaster/></SessionContext.Provider>
     </QueryClientProvider>
   );

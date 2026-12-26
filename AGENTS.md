@@ -34,3 +34,4 @@ use the editor.
 - Preserve the user-connected external Supabase integration when changing the app structure, so its existing service connection remains available.
 - Keep the directory data in the connected Supabase database, with RLS and database-side protection for administrative fields; client forms are not an authorization boundary.
 - Use TanStack server functions for directory reads and writes, verified Supabase bearer authentication for private actions, and private Storage paths limited to three fixed photo slots per professional.
+- Use manifest-only home-screen installation without an app-shell service worker, so private data is never cached for offline use.

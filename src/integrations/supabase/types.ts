@@ -110,6 +110,7 @@ export type Database = {
           created_at: string
           id: string
           nome: string
+          oculto: boolean
           slug: string
           updated_at: string
         }
@@ -118,6 +119,7 @@ export type Database = {
           created_at?: string
           id?: string
           nome: string
+          oculto?: boolean
           slug: string
           updated_at?: string
         }
@@ -125,6 +127,7 @@ export type Database = {
           created_at?: string
           id?: string
           nome?: string
+          oculto?: boolean
           slug?: string
           updated_at?: string
         }
@@ -136,6 +139,7 @@ export type Database = {
           estado: string
           id: string
           nome: string
+          oculto: boolean
           slug: string
           updated_at: string
         }
@@ -145,6 +149,7 @@ export type Database = {
           estado: string
           id?: string
           nome: string
+          oculto?: boolean
           slug: string
           updated_at?: string
         }
@@ -153,6 +158,7 @@ export type Database = {
           estado?: string
           id?: string
           nome?: string
+          oculto?: boolean
           slug?: string
           updated_at?: string
         }
