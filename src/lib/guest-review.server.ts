@@ -1,4 +1,5 @@
-import { getRequestIP, useSession, setResponseHeader } from '@tanstack/react-start/server';
+import { getRequest, getRequestIP, useSession, setResponseHeader } from '@tanstack/react-start/server';
+import { z } from 'zod';
 
 export async function guestReviewSession() {
   const password = process.env['REVIEW_SESSION_SECRET'];
@@ -10,8 +11,14 @@ export async function guestReviewSession() {
 }
 
 export async function reviewNetworkHash() {
-  // Ignore client-controlled forwarding headers. Unknown origins share a conservative bucket.
-  const origin = getRequestIP({ xForwardedFor: false }) || 'origem-nao-identificada';
+  // Only use Cloudflare's address header when the runtime supplies its own request metadata.
+  // Never trust X-Forwarded-For or an address sent in the form. Unknown origins share a bucket.
+  const request = getRequest();
+  const cf = Reflect.get(request, 'cf');
+  const platformAddress = cf && typeof cf === 'object' ? request.headers.get('cf-connecting-ip') : null;
+  const candidate = getRequestIP({ xForwardedFor: false }) || platformAddress;
+  const parsed = z.union([z.ipv4(), z.ipv6()]).safeParse(candidate);
+  const origin = parsed.success ? parsed.data : 'origem-nao-identificada';
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(origin));
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }

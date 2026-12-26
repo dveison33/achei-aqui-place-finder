@@ -35,3 +35,5 @@ use the editor.
 - Keep the directory data in the connected Supabase database, with RLS and database-side protection for administrative fields; client forms are not an authorization boundary.
 - Use TanStack server functions for directory reads and writes, verified Supabase bearer authentication for private actions, and private Storage paths limited to three fixed photo slots per professional.
 - Use manifest-only home-screen installation without an app-shell service worker, so private data is never cached for offline use.
+
+- Submit guest reviews through a service-role-only atomic SQL function, with signed visitor cookies and private anti-spam records, so limits hold across server instances without exposing visitor data.

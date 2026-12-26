@@ -14,4 +14,5 @@
 - [x] Manifesto, ícones, instrução e barra inferior verificados no navegador; instalação real no celular aguarda endereço publicado pelo usuário.
 - [x] Gestão de cidades e categorias sem exclusão, com RLS e testes temporários revertidos.
 - [ ] Conferir operações no /admin com sessão administrativa real — sessão externa indisponível ao agente.
-- [ ] Concluir avaliações sem conta, limite aceito, política e testes, preservando dados.
+- [x] Avaliações sem conta, limites de 10 por hora por rede e 1 por profissional em 24 horas, política e testes; dados temporários revertidos.
+- [ ] Conferir identificação de rede na hospedagem e aprovação/resposta no /admin com conta real — aguarda publicação pelo usuário e sessão externa.
