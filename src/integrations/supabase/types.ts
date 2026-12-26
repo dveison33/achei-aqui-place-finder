@@ -299,6 +299,39 @@ export type Database = {
           },
         ]
       }
+      pagamentos: {
+        Row: {
+          created_at: string
+          mp_payment_id: string
+          plano: string
+          profissional_id: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          mp_payment_id: string
+          plano: string
+          profissional_id: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          mp_payment_id?: string
+          plano?: string
+          profissional_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pagamentos_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       perfis: {
         Row: {
           created_at: string
@@ -493,6 +526,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirmar_pagamento: {
+        Args: { _mp_id: string; _plano: string; _prof: string; _valor: number }
+        Returns: boolean
+      }
       enviar_avaliacao_visitante: {
         Args: {
           _comentario: string
