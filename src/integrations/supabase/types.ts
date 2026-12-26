@@ -58,7 +58,7 @@ export type Database = {
       }
       avaliacoes: {
         Row: {
-          autor_id: string
+          autor_id: string | null
           comentario: string
           created_at: string
           id: string
@@ -69,7 +69,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          autor_id: string
+          autor_id?: string | null
           comentario?: string
           created_at?: string
           id?: string
@@ -79,7 +79,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          autor_id?: string
+          autor_id?: string | null
           comentario?: string
           created_at?: string
           id?: string
@@ -98,6 +98,52 @@ export type Database = {
           },
           {
             foreignKeyName: "avaliacoes_profissional_id_fkey"
+            columns: ["profissional_id"]
+            isOneToOne: false
+            referencedRelation: "profissionais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      avaliacoes_visitantes: {
+        Row: {
+          avaliacao_id: string
+          created_at: string
+          nome: string
+          profissional_id: string
+          rede_hash: string
+          updated_at: string
+          visitante_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avaliacao_id: string
+          created_at?: string
+          nome: string
+          profissional_id: string
+          rede_hash: string
+          updated_at?: string
+          visitante_id: string
+        }
+        Update: {
+          avaliacao_id?: string
+          created_at?: string
+          nome?: string
+          profissional_id?: string
+          rede_hash?: string
+          updated_at?: string
+          visitante_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avaliacoes_visitantes_avaliacao_id_fkey"
+            columns: ["avaliacao_id"]
+            isOneToOne: true
+            referencedRelation: "avaliacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "avaliacoes_visitantes_profissional_id_fkey"
             columns: ["profissional_id"]
             isOneToOne: false
             referencedRelation: "profissionais"
@@ -447,7 +493,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      enviar_avaliacao_visitante: {
+        Args: {
+          _comentario: string
+          _nome: string
+          _nota: number
+          _profissional: string
+          _rede: string
+          _visitante: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin"
