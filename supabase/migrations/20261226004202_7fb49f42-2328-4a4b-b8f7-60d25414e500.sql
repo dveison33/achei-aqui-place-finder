@@ -1,0 +1,1 @@
+CREATE POLICY servidor_avaliacoes_visitantes ON public.avaliacoes_visitantes FOR ALL TO service_role USING(true) WITH CHECK(true);

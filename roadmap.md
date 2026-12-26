@@ -14,4 +14,4 @@
 - [x] Manifesto, ícones, instrução e barra inferior verificados no navegador; instalação real no celular aguarda endereço publicado pelo usuário.
 - [x] Gestão de cidades e categorias sem exclusão, com RLS e testes temporários revertidos.
 - [ ] Conferir operações no /admin com sessão administrativa real — sessão externa indisponível ao agente.
-- [ ] Avaliações sem conta e política: aguarda confirmação do limite antispam próprio, que pode bloquear pessoas na mesma rede.
+- [ ] Concluir avaliações sem conta, limite aceito, política e testes, preservando dados.

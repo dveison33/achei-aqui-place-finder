@@ -7,6 +7,7 @@ import {getReviewContext,createReview,createResponse,createReport} from '@/lib/d
 import {Button} from './ui/button';
 import {Input} from './ui/input';
 import {Textarea} from './ui/textarea';
+import {GuestReview} from './guest-review';
 export function ReviewActions({id,reviews}:{id:string;reviews:{id:string;responded:boolean}[]}){
  const session=useSession();const qc=useQueryClient();const get=useServerFn(getReviewContext);const review=useServerFn(createReview);const response=useServerFn(createResponse);const report=useServerFn(createReport);
  const context=useQuery({queryKey:['review-context',id,session?.user.id],queryFn:()=>get({data:{id}}),enabled:!!session});
@@ -14,7 +15,7 @@ export function ReviewActions({id,reviews}:{id:string;reviews:{id:string;respond
  const send=useMutation({mutationFn:review,onSuccess:()=>refreshed('Avaliação enviada. Ela aparecerá após publicação pelo administrador.'),onError:(e)=>toast.error(e.message)});
  const reply=useMutation({mutationFn:response,onSuccess:()=>refreshed('Resposta publicada.'),onError:(e)=>toast.error(e.message)});
  const flag=useMutation({mutationFn:report,onSuccess:()=>toast.success('Denúncia enviada para análise.'),onError:(e)=>toast.error(e.message)});
- if(!session)return <div className="status-card"><p>Entre para avaliar ou denunciar. Você não precisa cadastrar um negócio.</p><Button asChild><Link to="/auth" search={{profissional:id}}>Entrar para avaliar ou denunciar</Link></Button></div>;
+ if(!session)return <><GuestReview id={id}/><div className="status-card mt-6"><p>Para denunciar um cadastro ou uma avaliação, entre na sua conta.</p><Button asChild><Link to="/auth" search={{profissional:id}}>Entrar para denunciar</Link></Button></div></>;
  if(context.isPending)return <p>Consultando sua avaliação…</p>;
  if(context.isError)return <p role="alert">Não foi possível consultar sua avaliação. <Button variant="outline" onClick={()=>context.refetch()}>Tentar novamente</Button></p>;
  return <section className="mt-6"><h3 className="text-xl font-bold mb-4">Sua participação</h3>{context.data?.isOwner?<p className="status-card">Você não pode avaliar seu próprio cadastro. Responda às avaliações publicadas abaixo.</p>:context.data?.own?<div className="status-card"><strong>Sua avaliação · {context.data.own.publicada?'Publicada':'Pendente de publicação'}</strong><p>{context.data.own.nota}/5 · {context.data.own.comentario}</p><p>Uma avaliação por pessoa para cada profissional. O conteúdo não pode ser editado nem apagado.</p></div>:<form className="edit-form mb-6" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);send.mutate({data:{profissional_id:id,nota:Number(f.get('nota')),comentario:String(f.get('comentario'))}});}}><label>Nota de 1 a 5<Input name="nota" type="number" min={1} max={5} step={1} required/></label><label>Seu comentário<Textarea name="comentario" maxLength={2000} required/></label><Button disabled={send.isPending}>Enviar avaliação para análise</Button></form>}
