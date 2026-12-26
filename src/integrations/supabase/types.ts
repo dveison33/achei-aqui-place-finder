@@ -368,6 +368,7 @@ export type Database = {
           fotos: string[]
           horario: string
           id: string
+          instagram: string
           nome: string
           politica_versao: string | null
           profissao: string
@@ -390,6 +391,7 @@ export type Database = {
           fotos?: string[]
           horario?: string
           id?: string
+          instagram?: string
           nome: string
           politica_versao?: string | null
           profissao: string
@@ -411,6 +413,7 @@ export type Database = {
           fotos?: string[]
           horario?: string
           id?: string
+          instagram?: string
           nome?: string
           politica_versao?: string | null
           profissao?: string

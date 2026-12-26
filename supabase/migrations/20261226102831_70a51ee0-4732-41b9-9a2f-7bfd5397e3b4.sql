@@ -1,0 +1,1 @@
+ALTER TABLE public.profissionais ADD COLUMN instagram text NOT NULL DEFAULT '' CHECK (instagram ~ '^[A-Za-z0-9._]{0,30}$');
