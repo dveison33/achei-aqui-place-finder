@@ -5,6 +5,10 @@ import {Button} from '@/components/ui/button';
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4';
 const CRATEUS:[number,number]=[-5.1783,-40.6775];
 export type Point={latitude:number;longitude:number};
+// Retângulo aproximado do município de Crateús. Ajustar quando o guia abrir outras cidades.
+const AREA={south:-5.75,north:-4.8,west:-41.3,east:-40.3};
+const inside=(p:Point)=>p.latitude>=AREA.south&&p.latitude<=AREA.north&&p.longitude>=AREA.west&&p.longitude<=AREA.east;
+type Found={place_id:number;display_name:string;lat:string;lon:string};
 
 let loading:Promise<any>|null=null;
 function loadLeaflet(){
@@ -24,7 +28,10 @@ export function LocationMap({value,onPick}:{value:Point|null;onPick?:(p:Point)=>
   const box=useRef<HTMLDivElement>(null);
   const map=useRef<any>(null);
   const marker=useRef<any>(null);
-  const pick=useRef(onPick);pick.current=onPick;
+  const pick=useRef(onPick);
+  const [text,setText]=useState('');
+  const [found,setFound]=useState<Found[]>([]);
+  const [searching,setSearching]=useState(false);
   const [ready,setReady]=useState(false);
   const [error,setError]=useState('');
 
@@ -49,6 +56,26 @@ export function LocationMap({value,onPick}:{value:Point|null;onPick?:(p:Point)=>
     map.current.setView(at,Math.max(map.current.getZoom(),16));
   },[ready,value?.latitude,value?.longitude]);
 
+  // Só aceita pontos dentro de Crateús, venham do toque, do GPS ou da busca.
+  pick.current=onPick&&((p:Point)=>{
+    if(!inside(p)){setError('Este local fica fora de Crateús. Escolha um ponto na cidade.');return;}
+    setError('');onPick(p);
+  });
+
+  async function search(){
+    if(text.trim().length<3){setError('Digite o nome da rua ou do lugar.');return;}
+    setError('');setFound([]);setSearching(true);
+    try{
+      const q=new URLSearchParams({format:'jsonv2',limit:'5',countrycodes:'br','accept-language':'pt-BR',bounded:'1',viewbox:`${AREA.west},${AREA.north},${AREA.east},${AREA.south}`,q:text.trim()});
+      const r=await fetch(`https://nominatim.openstreetmap.org/search?${q}`);
+      if(!r.ok)throw new Error('busca');
+      const list:Found[]=await r.json();
+      setFound(list);
+      if(!list.length)setError('Não encontrei em Crateús. Tente só o nome da rua, ou toque no mapa.');
+    }catch{setError('A busca não respondeu. Tente de novo ou toque no mapa.');}
+    finally{setSearching(false);}
+  }
+
   function here(){
     setError('');
     if(!navigator.geolocation){setError('Este aparelho não informa a localização. Toque no mapa.');return;}
@@ -59,6 +86,13 @@ export function LocationMap({value,onPick}:{value:Point|null;onPick?:(p:Point)=>
   }
 
   return <div className="grid gap-3">
+    {onPick&&<div className="grid gap-2">
+      <div className="flex gap-2">
+        <input value={text} onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void search();}}} aria-label="Buscar endereço em Crateús" placeholder="Digite a rua ou o lugar" maxLength={120} className="min-w-0 flex-1 rounded-md border px-3 text-base"/>
+        <Button type="button" disabled={searching} onClick={()=>void search()}>{searching?'Buscando…':'Buscar'}</Button>
+      </div>
+      {found.map(f=><Button key={f.place_id} type="button" variant="outline" className="h-auto justify-start whitespace-normal py-2 text-left" onClick={()=>{pick.current?.({latitude:Number(f.lat),longitude:Number(f.lon)});setFound([]);}}>{f.display_name}</Button>)}
+    </div>}
     {onPick&&<Button type="button" variant="outline" onClick={here}>Usar minha localização atual</Button>}
     <div ref={box} aria-label="Mapa do local" style={{height:280,borderRadius:12,overflow:'hidden',isolation:'isolate'}}/>
     {error&&<p role="alert" className="text-sm">{error}</p>}
