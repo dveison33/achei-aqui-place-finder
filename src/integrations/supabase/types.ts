@@ -369,6 +369,8 @@ export type Database = {
           horario: string
           id: string
           instagram: string
+          latitude: number | null
+          longitude: number | null
           nome: string
           politica_versao: string | null
           profissao: string
@@ -392,6 +394,8 @@ export type Database = {
           horario?: string
           id?: string
           instagram?: string
+          latitude?: number | null
+          longitude?: number | null
           nome: string
           politica_versao?: string | null
           profissao: string
@@ -414,6 +418,8 @@ export type Database = {
           horario?: string
           id?: string
           instagram?: string
+          latitude?: number | null
+          longitude?: number | null
           nome?: string
           politica_versao?: string | null
           profissao?: string
