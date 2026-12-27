@@ -2,21 +2,31 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { professionalSchema, consentSchema, reviewSchema, responseSchema, reportSchema, canReview } from './directory-rules';
+import { isOpenNow } from './hours';
 export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object({q:z.string().max(200).optional(),categoria:z.string().max(150).optional(),cidade:z.string().max(150).optional()})).handler(async({data})=>{
  const {publicClient}=await import('./directory.server'); const db=publicClient();
  const [cities,categories]=await Promise.all([db.from('cidades').select('id,nome,estado,slug').eq('oculto',false).order('nome'),db.from('categorias').select('id,nome,slug').eq('oculto',false).order('nome')]);
- let query=db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,whatsapp,fotos,destaque,cidade_id,categoria_id,cidades(nome,estado),categorias(nome)').order('destaque',{ascending:false}).order('nome').limit(60);
+ let query=db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,whatsapp,fotos,destaque,cidade_id,categoria_id,cidades(nome,estado),categorias(nome)').order('destaque',{ascending:false}).order('nome').limit(500);
  const city=cities.data?.find(c=>c.slug===(data.cidade||'crateus-ce')) || (!data.cidade?cities.data?.[0]:undefined); if(city)query=query.eq('cidade_id',city.id); else query=query.eq('cidade_id','00000000-0000-0000-0000-000000000000');
  const cat=categories.data?.find(c=>c.slug===data.categoria);if(cat)query=query.eq('categoria_id',cat.id);else if(data.categoria)query=query.eq('categoria_id','00000000-0000-0000-0000-000000000000');
  const result=await query;
  if(cities.error||categories.error||result.error){console.error('Falha no guia',cities.error||categories.error||result.error);throw new Error('Não foi possível carregar o guia. Tente novamente.');}
  const q=(data.q||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const professionals=(result.data||[]).filter(p=>`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
+ // Nas buscas só aparece quem está aberto; horário não informado continua aparecendo.
+ const searching=Boolean(q||data.categoria);
+ const open=searching?professionals.filter(p=>isOpenNow(p.horario)!==false):professionals;
+ const closedCount=professionals.length-open.length;
+ // Ordem: assinantes Destaque, depois quem tem mais avaliações positivas (4 ou 5 estrelas), depois nome.
+ const liked=open.length?await db.from('avaliacoes').select('profissional_id').eq('publicada',true).gte('nota',4).in('profissional_id',open.map(p=>p.id)):null;
+ if(liked?.error)console.error('Falha ao ordenar por avaliações',liked.error);
+ const likes=new Map<string,number>();for(const r of liked?.data||[])likes.set(r.profissional_id,(likes.get(r.profissional_id)||0)+1);
+ const ranked=[...open].sort((a,b)=>Number(b.destaque)-Number(a.destaque)||(likes.get(b.id)||0)-(likes.get(a.id)||0)||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,60);
  // A capa é a primeira foto da lista, escolhida pelo profissional.
- const covers=professionals.map(p=>p.fotos[0]).filter((path):path is string=>Boolean(path));
+ const covers=ranked.map(p=>p.fotos[0]).filter((path):path is string=>Boolean(path));
  const signed=covers.length?(await db.storage.from('fotos-profissionais').createSignedUrls(covers,300)).data||[]:[];
  const urls=new Map(signed.map(s=>[s.path,s.signedUrl]));
- return {cities:cities.data||[],categories:categories.data||[],professionals:professionals.map(p=>({...p,capa:urls.get(p.fotos[0]??'')||null}))};
+ return {cities:cities.data||[],categories:categories.data||[],closedCount,professionals:ranked.map(p=>({...p,capa:urls.get(p.fotos[0]??'')||null}))};
 });
 export const getProfessional=createServerFn({method:'GET'}).inputValidator(z.object({id:z.string().uuid()})).handler(async({data})=>{const {publicClient}=await import('./directory.server');const db=publicClient();const {data:p,error}=await db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,whatsapp,instagram,latitude,longitude,fotos,cidades(nome,estado),categorias(nome)').eq('id',data.id).maybeSingle();if(error)throw new Error('Não foi possível carregar o perfil.');if(!p)return null;const [reviews,images]=await Promise.all([db.from('avaliacoes').select('id,nota,comentario,publicada,created_at,avaliacoes_visitantes(nome),respostas_avaliacoes(resposta,created_at)').eq('profissional_id',data.id),db.storage.from('fotos-profissionais').createSignedUrls(p.fotos,300)]);if(reviews.error)throw new Error('Não foi possível carregar as avaliações.');return {...p,reviews:reviews.data||[],images:(images.data||[]).map(i=>i.signedUrl).filter((url):url is string=>typeof url==='string')};});
 export const getAccount=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const db=context.supabase;const [profile,professional,roles]=await Promise.all([db.from('perfis').select('nome').eq('id',context.userId).single(),db.from('profissionais').select('*').eq('user_id',context.userId).maybeSingle(),db.from('user_roles').select('role').eq('user_id',context.userId)]);if(profile.error||professional.error||roles.error)throw new Error('Não foi possível carregar sua conta.');const subscription=professional.data?await db.from('assinaturas').select('*').eq('profissional_id',professional.data.id).maybeSingle():null;const reviews=professional.data?await db.from('avaliacoes').select('id,nota,comentario,respostas_avaliacoes(resposta)').eq('profissional_id',professional.data.id).eq('publicada',true):null;if(reviews?.error)throw new Error('Não foi possível carregar suas avaliações.');const [ownCity,ownCategory]=professional.data?await Promise.all([db.from('cidades').select('id,nome').eq('id',professional.data.cidade_id).maybeSingle(),db.from('categorias').select('id,nome').eq('id',professional.data.categoria_id).maybeSingle()]):[null,null];return {ownCity:ownCity?.data??null,ownCategory:ownCategory?.data??null,reviews:reviews?.data||[],userId:context.userId,profile:profile.data,professional:professional.data,subscription:subscription?.data||null,admin:roles.data?.some(r=>r.role==='admin')||false};});

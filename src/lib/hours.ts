@@ -42,3 +42,24 @@ export function parseHours(text:string):Hours|null{
   }
   return h;
 }
+
+/** true/false conforme o horário em Crateús; null quando não dá para saber (vazio ou digitado à mão). */
+export function isOpenNow(text:string,now=new Date()):boolean|null{
+  const h=text?parseHours(text):null;
+  if(!h)return null;
+  if(h.always)return true;
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Fortaleza',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+  const get=(type:string)=>parts.find(p=>p.type===type)!.value;
+  const weekday=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(get('weekday'));
+  const time=`${get('hour')}:${get('minute')}`;
+  const key=(d:number)=>d===0?'sun':d===6?'sat':'week';
+  const periods=(d:number):[string,string][]=>{
+    const day=h[key(d)];
+    if(!day.open)return [];
+    return key(d)==='week'&&h.lunch?[[day.from,h.lunchFrom],[h.lunchTo,day.to]]:[[day.from,day.to]];
+  };
+  // Fechamento menor ou igual à abertura significa que passa da meia-noite.
+  const today=periods(weekday).some(([from,to])=>to>from?time>=from&&time<to:time>=from);
+  const lastNight=periods((weekday+6)%7).some(([from,to])=>to<=from&&time<to);
+  return today||lastNight;
+}
