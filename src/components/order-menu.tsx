@@ -1,0 +1,57 @@
+import {useState} from 'react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {supabase} from '@/integrations/supabase/client';
+import {whatsappUrl} from '@/lib/directory-rules';
+import {money,total,orderMessage,type CartLine,type Menu} from '@/lib/menu';
+
+function Builder({data,add}:{data:NonNullable<Menu['montar']>;add:(l:CartLine)=>void}){
+  const [size,setSize]=useState(0);
+  const [picked,setPicked]=useState<string[]>([]);
+  const chosen=data.grupos.flatMap((g,i)=>g.opcoes.filter((_,j)=>picked.includes(`${i}-${j}`)));
+  const value=(data.tamanhos[size]?.preco||0)+chosen.reduce((s,o)=>s+o.preco,0);
+  return <div className="rounded-lg border p-4 space-y-3">
+    <h3 className="font-bold text-lg">{data.titulo}</h3>
+    <p className="text-sm font-semibold">Escolha o tamanho</p>
+    {data.tamanhos.map((t,i)=><label key={i} className="flex items-center gap-2"><input type="radio" name="tamanho" checked={size===i} onChange={()=>setSize(i)}/><span className="flex-1">{t.nome}</span>{money(t.preco)}</label>)}
+    {data.grupos.map((g,i)=>{const count=picked.filter(k=>k.startsWith(`${i}-`)).length;return <div key={i} className="space-y-1">
+      <p className="text-sm font-semibold">{g.nome} (até {g.max})</p>
+      {g.opcoes.map((o,j)=>{const key=`${i}-${j}`,on=picked.includes(key);return <label key={key} className="flex items-center gap-2"><input type="checkbox" checked={on} disabled={!on&&count>=g.max} onChange={()=>setPicked(p=>on?p.filter(k=>k!==key):[...p,key])}/><span className="flex-1">{o.nome}</span>{o.preco>0&&`+ ${money(o.preco)}`}</label>;})}
+    </div>;})}
+    <Button type="button" className="w-full" onClick={()=>{add({nome:`${data.titulo} ${data.tamanhos[size]!.nome}`,detalhe:chosen.map(o=>o.nome).join(', '),preco:Math.round(value*100)/100,qtd:1});setPicked([]);}}>Adicionar ao carrinho · {money(value)}</Button>
+  </div>;
+}
+
+/** Cardápio, carrinho e envio do pedido para o WhatsApp da loja. Nada é pago no site. */
+export function OrderMenu({id,store,whatsapp,menu}:{id:string;store:string;whatsapp:string;menu:Menu}){
+  const [cart,setCart]=useState<CartLine[]>([]);
+  const [delivery,setDelivery]=useState(true);
+  const fee=delivery?menu.entrega||0:0;
+  const add=(line:CartLine)=>setCart(c=>{const i=c.findIndex(l=>l.nome===line.nome&&l.detalhe===line.detalhe);return i<0?[...c,line]:c.map((l,j)=>j===i?{...l,qtd:l.qtd+1}:l);});
+  const step=(i:number,n:number)=>setCart(c=>c.map((l,j)=>j===i?{...l,qtd:l.qtd+n}:l).filter(l=>l.qtd>0));
+  return <section className="mt-8 space-y-4">
+    <h2 className="text-2xl font-bold">Cardápio</h2>
+    {menu.montar&&<Builder data={menu.montar} add={add}/>}
+    {menu.itens.map((item,i)=><div key={i} className="flex items-center gap-3 border-b py-2">
+      <div className="flex-1"><strong>{item.nome}</strong>{item.descricao&&<p className="text-sm">{item.descricao}</p>}<p>{money(item.preco)}</p></div>
+      <Button type="button" variant="outline" onClick={()=>add({nome:item.nome,detalhe:'',preco:item.preco,qtd:1})}>Adicionar</Button>
+    </div>)}
+    {cart.length>0&&<form className="rounded-lg border p-4 space-y-3" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const get=(k:string)=>String(f.get(k)||'').trim();
+      const text=orderMessage(store,cart,{nome:get('nome'),entrega:delivery,endereco:get('endereco'),pagamento:get('pagamento'),obs:get('obs')},fee);
+      void supabase.from('cliques').insert({profissional_id:id,tipo:'whatsapp'}).then(()=>{});
+      window.open(`${whatsappUrl(whatsapp)}?text=${encodeURIComponent(text)}`,'_blank','noopener');}}>
+      <h3 className="font-bold text-lg">Seu carrinho</h3>
+      {cart.map((l,i)=><div key={i} className="flex items-center gap-2">
+        <div className="flex-1"><strong>{l.nome}</strong>{l.detalhe&&<p className="text-sm">{l.detalhe}</p>}<p className="text-sm">{money(l.preco*l.qtd)}</p></div>
+        <Button type="button" variant="outline" size="sm" aria-label="Tirar um" onClick={()=>step(i,-1)}>−</Button>{l.qtd}<Button type="button" variant="outline" size="sm" aria-label="Colocar mais um" onClick={()=>step(i,1)}>+</Button>
+      </div>)}
+      <div className="flex gap-4"><label className="flex items-center gap-2"><input type="radio" checked={delivery} onChange={()=>setDelivery(true)}/>Entrega</label><label className="flex items-center gap-2"><input type="radio" checked={!delivery} onChange={()=>setDelivery(false)}/>Retirar no local</label></div>
+      <Input name="nome" required maxLength={60} placeholder="Seu nome"/>
+      {delivery&&<Input name="endereco" required maxLength={200} placeholder="Rua, número, bairro e ponto de referência"/>}
+      <label className="block">Pagamento <select name="pagamento" className="rounded-md border bg-background p-2"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
+      <Input name="obs" maxLength={200} placeholder="Observação (troco, sem cebola...)"/>
+      <p className="font-bold">Total: {money(total(cart,fee))}{delivery&&!menu.entrega&&' + entrega a combinar'}</p>
+      <Button type="submit" className="w-full h-12">Enviar pedido pelo WhatsApp</Button>
+    </form>}
+  </section>;
+}
