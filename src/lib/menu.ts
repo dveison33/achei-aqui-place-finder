@@ -12,6 +12,7 @@ export const menuSchema=z.object({
     grupos:z.array(z.object({nome:name,max:z.number().int().min(1).max(30),opcoes:z.array(option).min(1).max(40)})).max(8),
   }).nullable(),
   entrega:price.nullable(),
+  pix:z.object({tipo:z.enum(['cpf','cnpj','telefone','email','aleatoria']),chave:z.string().min(1).max(77),titular:name}).nullable().default(null),
 });
 export type Menu=z.infer<typeof menuSchema>;
 export type CartLine={nome:string;detalhe:string;preco:number;qtd:number};

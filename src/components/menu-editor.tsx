@@ -4,7 +4,8 @@ import {toast} from 'sonner';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {supabase} from '@/integrations/supabase/client';
-import {menuSchema,parseMenu,acaiTemplate} from '@/lib/menu';
+import {menuSchema,acaiTemplate} from '@/lib/menu';
+import {pixKey,pixTypes,type PixType} from '@/lib/pix';
 
 type Row={nome:string;preco:string;descricao?:string};
 type Group={nome:string;max:string;opcoes:Row[]};
@@ -25,7 +26,7 @@ function Rows({rows,set,add,hint,described}:{rows:Row[];set:(r:Row[])=>void;add:
 
 /** Cadastro do cardápio e do "monte o seu", salvo à parte do formulário principal. */
 export function MenuEditor({id,saved,acai}:{id:string;saved:unknown;acai:boolean}){
-  const start=parseMenu(saved);
+  const start=menuSchema.safeParse(saved).data;
   const qc=useQueryClient();
   const [items,setItems]=useState<Row[]>(start?.itens.map(i=>({nome:i.nome,descricao:i.descricao,preco:txt(i.preco)}))||[]);
   const [builder,setBuilder]=useState(Boolean(start?.montar));
@@ -34,11 +35,17 @@ export function MenuEditor({id,saved,acai}:{id:string;saved:unknown;acai:boolean
   const [groups,setGroups]=useState<Group[]>(start?.montar?.grupos.map(g=>({nome:g.nome,max:String(g.max),opcoes:g.opcoes.map(o=>({nome:o.nome,preco:o.preco?txt(o.preco):''}))}))||[]);
   const [fee,setFee]=useState(start?.entrega?txt(start.entrega):'');
   const [busy,setBusy]=useState(false);
+  const [pixType,setPixType]=useState<PixType>(start?.pix?.tipo||'telefone');
+  const [key,setKey]=useState(start?.pix?.chave||'');
+  const [holder,setHolder]=useState(start?.pix?.titular||'');
   const group=(i:number,part:Partial<Group>)=>setGroups(g=>g.map((x,j)=>j===i?{...x,...part}:x));
   const template=()=>{setTitle(acaiTemplate.titulo);setSizes(acaiTemplate.tamanhos.map(nome=>({nome,preco:''})));setGroups(acaiTemplate.grupos.map(g=>({nome:g.nome,max:String(g.max),opcoes:g.opcoes.map(nome=>({nome,preco:''}))})));};
   async function save(){
     const used=(r:Row[])=>r.filter(x=>x.nome.trim()||x.preco.trim());
+    const chave=key.trim()?pixKey(pixType,key):null;
+    if(key.trim()&&(!chave||!holder.trim())){toast.error(chave?'Informe o nome de quem recebe o Pix.':'A chave Pix não confere com o tipo escolhido.');return;}
     const menu={
+      pix:chave?{tipo:pixType,chave,titular:holder}:null,
       itens:used(items).map(i=>({nome:i.nome,descricao:i.descricao||'',preco:num(i.preco)})),
       montar:acai&&builder?{titulo:title,tamanhos:used(sizes).map(t=>({nome:t.nome,preco:num(t.preco)})),
         grupos:groups.map(g=>({nome:g.nome,max:Math.round(num(g.max))||1,opcoes:used(g.opcoes).map(o=>({nome:o.nome,preco:num(o.preco)}))}))}:null,
@@ -47,7 +54,7 @@ export function MenuEditor({id,saved,acai}:{id:string;saved:unknown;acai:boolean
     const parsed=menuSchema.safeParse(menu);
     if(!parsed.success){toast.error('Confira o cardápio: cada item e tamanho precisa de nome e preço, e cada grupo de nome e opções.');return;}
     setBusy(true);
-    const empty=!parsed.data.itens.length&&!parsed.data.montar;
+    const empty=!parsed.data.itens.length&&!parsed.data.montar&&!parsed.data.pix;
     const r=await supabase.from('profissionais').update({cardapio:empty?null:parsed.data}).eq('id',id).select('id').single();
     setBusy(false);
     if(r.error){toast.error('Não foi possível salvar o cardápio. Tente novamente.');return;}
@@ -69,6 +76,13 @@ export function MenuEditor({id,saved,acai}:{id:string;saved:unknown;acai:boolean
         <Button type="button" variant="outline" onClick={()=>setGroups(g=>[...g,{nome:'',max:'3',opcoes:[]}])}>+ Adicionar grupo (frutas, caldas...)</Button>
       </div>}
       <label className="block">Taxa de entrega em R$ (vazio = a combinar)<Input inputMode="decimal" value={fee} onChange={e=>setFee(e.target.value)}/></label>
+      <div className="space-y-2 rounded-lg border p-3">
+        <p className="font-semibold">Receber por Pix direto na sua conta (opcional)</p>
+        <p className="text-sm">O dinheiro vai do cliente para você. A chave e o nome ficam visíveis no anúncio.</p>
+        <label className="block">Tipo de chave <select className="rounded-md border bg-background p-2" value={pixType} onChange={e=>setPixType(e.target.value as PixType)}>{Object.entries(pixTypes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="block">Chave Pix<Input value={key} maxLength={77} autoCapitalize="none" onChange={e=>setKey(e.target.value)}/></label>
+        <label className="block">Nome de quem recebe<Input value={holder} maxLength={60} onChange={e=>setHolder(e.target.value)}/></label>
+      </div>
       <Button type="button" className="w-full" disabled={busy} onClick={save}>{busy?'Salvando...':'Salvar cardápio'}</Button>
     </div>
   </details>;

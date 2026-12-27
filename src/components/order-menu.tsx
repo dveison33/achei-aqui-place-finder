@@ -4,6 +4,8 @@ import {Input} from '@/components/ui/input';
 import {supabase} from '@/integrations/supabase/client';
 import {whatsappUrl} from '@/lib/directory-rules';
 import {money,total,orderMessage,type CartLine,type Menu} from '@/lib/menu';
+import {pixCode} from '@/lib/pix';
+import {toast} from 'sonner';
 
 function Builder({data,add}:{data:NonNullable<Menu['montar']>;add:(l:CartLine)=>void}){
   const [size,setSize]=useState(0);
@@ -22,8 +24,20 @@ function Builder({data,add}:{data:NonNullable<Menu['montar']>;add:(l:CartLine)=>
   </div>;
 }
 
+function PixBox({pix,city,amount,noFee}:{pix:NonNullable<Menu['pix']>;city:string;amount:number;noFee:boolean}){
+  const code=pixCode(pix.chave,pix.titular,city,amount);
+  return <div className="rounded-lg border p-3 space-y-2">
+    <p className="font-semibold">Pague {money(amount)} direto para {pix.titular}</p>
+    {noFee&&<p className="text-sm">Esse valor não inclui a entrega. Combine a taxa com a loja antes de pagar.</p>}
+    <Button type="button" variant="outline" className="w-full" onClick={()=>{void navigator.clipboard.writeText(code).then(()=>toast.success('Código copiado. Cole no app do seu banco, em Pix copia e cola.'),()=>toast.error('Não deu para copiar. Selecione o código abaixo.'));}}>Copiar código Pix</Button>
+    <Input readOnly aria-label="Pix copia e cola" value={code} onFocus={e=>e.target.select()}/>
+    <p className="text-sm">Confira o nome no banco antes de confirmar. Depois envie o pedido e o comprovante pelo WhatsApp.</p>
+  </div>;
+}
+
 /** Cardápio, carrinho e envio do pedido para o WhatsApp da loja. Nada é pago no site. */
-export function OrderMenu({id,store,whatsapp,menu}:{id:string;store:string;whatsapp:string;menu:Menu}){
+export function OrderMenu({id,store,city,whatsapp,menu}:{id:string;store:string;city:string;whatsapp:string;menu:Menu}){
+  const [payment,setPayment]=useState('Pix');
   const [cart,setCart]=useState<CartLine[]>([]);
   const [delivery,setDelivery]=useState(true);
   const fee=delivery?menu.entrega||0:0;
@@ -48,9 +62,10 @@ export function OrderMenu({id,store,whatsapp,menu}:{id:string;store:string;whats
       <div className="flex gap-4"><label className="flex items-center gap-2"><input type="radio" checked={delivery} onChange={()=>setDelivery(true)}/>Entrega</label><label className="flex items-center gap-2"><input type="radio" checked={!delivery} onChange={()=>setDelivery(false)}/>Retirar no local</label></div>
       <Input name="nome" required maxLength={60} placeholder="Seu nome"/>
       {delivery&&<Input name="endereco" required maxLength={200} placeholder="Rua, número, bairro e ponto de referência"/>}
-      <label className="block">Pagamento <select name="pagamento" className="rounded-md border bg-background p-2"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
+      <label className="block">Pagamento <select name="pagamento" value={payment} onChange={e=>setPayment(e.target.value)} className="rounded-md border bg-background p-2"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select></label>
       <Input name="obs" maxLength={200} placeholder="Observação (troco, sem cebola...)"/>
       <p className="font-bold">Total: {money(total(cart,fee))}{delivery&&!menu.entrega&&' + entrega a combinar'}</p>
+      {payment==='Pix'&&menu.pix&&<PixBox pix={menu.pix} city={city} amount={total(cart,fee)} noFee={delivery&&!menu.entrega}/>}
       <Button type="submit" className="w-full h-12">Enviar pedido pelo WhatsApp</Button>
     </form>}
   </section>;
