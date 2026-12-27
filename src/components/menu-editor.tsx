@@ -24,7 +24,7 @@ function Rows({rows,set,add,hint,described}:{rows:Row[];set:(r:Row[])=>void;add:
 }
 
 /** Cadastro do cardápio e do "monte o seu", salvo à parte do formulário principal. */
-export function MenuEditor({id,saved}:{id:string;saved:unknown}){
+export function MenuEditor({id,saved,acai}:{id:string;saved:unknown;acai:boolean}){
   const start=parseMenu(saved);
   const qc=useQueryClient();
   const [items,setItems]=useState<Row[]>(start?.itens.map(i=>({nome:i.nome,descricao:i.descricao,preco:txt(i.preco)}))||[]);
@@ -40,7 +40,7 @@ export function MenuEditor({id,saved}:{id:string;saved:unknown}){
     const used=(r:Row[])=>r.filter(x=>x.nome.trim()||x.preco.trim());
     const menu={
       itens:used(items).map(i=>({nome:i.nome,descricao:i.descricao||'',preco:num(i.preco)})),
-      montar:builder?{titulo:title,tamanhos:used(sizes).map(t=>({nome:t.nome,preco:num(t.preco)})),
+      montar:acai&&builder?{titulo:title,tamanhos:used(sizes).map(t=>({nome:t.nome,preco:num(t.preco)})),
         grupos:groups.map(g=>({nome:g.nome,max:Math.round(num(g.max))||1,opcoes:used(g.opcoes).map(o=>({nome:o.nome,preco:num(o.preco)}))}))}:null,
       entrega:fee.trim()?num(fee):null,
     };
@@ -56,12 +56,12 @@ export function MenuEditor({id,saved}:{id:string;saved:unknown}){
     toast.success(empty?'Cardápio removido do anúncio.':'Cardápio salvo!');
   }
   return <details className="status-card">
-    <summary className="cursor-pointer font-semibold">Cardápio e pedidos (para quem vende comida)</summary>
+    <summary className="cursor-pointer font-semibold">Cardápio e pedidos</summary>
     <div className="mt-3 space-y-4">
       <p className="text-sm">O cliente monta o pedido no seu anúncio e envia pronto para o seu WhatsApp.</p>
       <div><p className="font-semibold mb-2">Itens do cardápio</p><Rows rows={items} set={setItems} add="Adicionar item" hint="Ex.: X-burger" described/></div>
-      <label className="flex flex-row items-center gap-2"><input type="checkbox" checked={builder} onChange={e=>setBuilder(e.target.checked)}/>Oferecer "monte o seu" (açaí, pizza...)</label>
-      {builder&&<div className="space-y-4 rounded-lg border p-3">
+      {acai&&<label className="flex flex-row items-center gap-2"><input type="checkbox" checked={builder} onChange={e=>setBuilder(e.target.checked)}/>Oferecer "Monte seu açaí"</label>}
+      {acai&&builder&&<div className="space-y-4 rounded-lg border p-3">
         <Button type="button" variant="outline" onClick={()=>{if(!sizes.length&&!groups.length||window.confirm('Trocar o que está preenchido pelo modelo de açaí?'))template();}}>Usar modelo de açaí</Button>
         <label className="block">Nome<Input value={title} maxLength={60} onChange={e=>setTitle(e.target.value)}/></label>
         <div><p className="font-semibold mb-2">Tamanhos e preços</p><Rows rows={sizes} set={setSizes} add="Adicionar tamanho" hint="Ex.: 500 ml"/></div>

@@ -41,3 +41,12 @@ export const acaiTemplate={titulo:'Monte seu açaí',
     {nome:'Frutas',max:3,opcoes:['Banana','Morango','Kiwi']},
     {nome:'Complementos',max:4,opcoes:['Granola','Leite em pó','Paçoca','Leite condensado','Confete']},
   ]};
+
+/** Cardápio é só para a categoria Comida; "monte seu açaí" só para quem se identifica como açaí. */
+export const sellsFood=(categorySlug?:string|null)=>categorySlug==='comida';
+export const sellsAcai=(categorySlug:string|null|undefined,nome:string,profissao:string)=>
+  sellsFood(categorySlug)&&`${nome} ${profissao}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes('acai');
+export function allowedMenu(value:unknown,categorySlug:string|null|undefined,nome:string,profissao:string):Menu|null{
+  const menu=sellsFood(categorySlug)?parseMenu(value):null;
+  return menu&&parseMenu({...menu,montar:sellsAcai(categorySlug,nome,profissao)?menu.montar:null});
+}
