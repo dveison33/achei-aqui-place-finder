@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {subcategories} from './subcategories';
 
 const name=z.string().trim().min(1).max(60);
 const price=z.number().min(0).max(10000);
@@ -43,11 +44,12 @@ export const acaiTemplate={titulo:'Monte seu açaí',
     {nome:'Complementos',max:4,opcoes:['Granola','Leite em pó','Paçoca','Leite condensado','Confete']},
   ]};
 
-/** Cardápio é só para a categoria Comida; "monte seu açaí" só para quem se identifica como açaí. */
-export const sellsFood=(categorySlug?:string|null)=>categorySlug==='comida';
+/** Cardápio é para a categoria Comida ou quem marcou uma subcategoria de comida; "monte seu açaí" só para quem se identifica como açaí. */
+export const sellsFood=(categorySlug:string|null|undefined,profissao:string)=>
+  categorySlug==='comida'||profissao.split(',').some(v=>subcategories['comida']!.some(([,food])=>food===v.trim()));
 export const sellsAcai=(categorySlug:string|null|undefined,nome:string,profissao:string)=>
-  sellsFood(categorySlug)&&`${nome} ${profissao}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes('acai');
+  sellsFood(categorySlug,profissao)&&`${nome} ${profissao}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes('acai');
 export function allowedMenu(value:unknown,categorySlug:string|null|undefined,nome:string,profissao:string):Menu|null{
-  const menu=sellsFood(categorySlug)?parseMenu(value):null;
+  const menu=sellsFood(categorySlug,profissao)?parseMenu(value):null;
   return menu&&parseMenu({...menu,montar:sellsAcai(categorySlug,nome,profissao)?menu.montar:null});
 }
