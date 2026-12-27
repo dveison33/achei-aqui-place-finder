@@ -3,7 +3,7 @@ import {Input} from '@/components/ui/input';
 import {subcategories} from '@/lib/subcategories';
 
 export const plain=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-export type Category={id:string;nome:string;slug?:string};
+export type Category={id:string;nome:string;slug?:string|undefined};
 
 /** Barra de pesquisa de categorias; também acha pelo nome de uma subcategoria. */
 export function CategorySearch({label,categories,selected,onSelect}:{label:string;categories:Category[];selected:string;onSelect:(c:Category)=>void}){
