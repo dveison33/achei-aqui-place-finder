@@ -1,0 +1,10 @@
+CREATE TABLE public.buscas (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, termo text NOT NULL CHECK (char_length(termo) BETWEEN 2 AND 60), created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE public.buscas ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.buscas FROM anon, authenticated;
+GRANT INSERT (termo) ON public.buscas TO anon, authenticated;
+GRANT ALL ON public.buscas TO service_role;
+CREATE POLICY registrar_busca ON public.buscas FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE INDEX buscas_recentes_idx ON public.buscas (created_at, termo);
+CREATE FUNCTION public.mais_procuradas() RETURNS TABLE(termo text, total bigint) LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT b.termo, count(*) FROM public.buscas b WHERE b.created_at > now() - interval '30 days' GROUP BY b.termo ORDER BY count(*) DESC, b.termo LIMIT 100 $$;
+REVOKE ALL ON FUNCTION public.mais_procuradas() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.mais_procuradas() TO anon, authenticated;

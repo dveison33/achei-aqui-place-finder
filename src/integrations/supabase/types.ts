@@ -151,6 +151,25 @@ export type Database = {
           },
         ]
       }
+      buscas: {
+        Row: {
+          created_at: string
+          id: number
+          termo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          termo: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          termo?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           created_at: string
@@ -558,6 +577,13 @@ export type Database = {
           _visitante: string
         }
         Returns: string
+      }
+      mais_procuradas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          termo: string
+          total: number
+        }[]
       }
     }
     Enums: {
