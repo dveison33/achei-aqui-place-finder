@@ -2,24 +2,36 @@ import {useState} from 'react';
 import {Input} from '@/components/ui/input';
 import {subcategories} from '@/lib/subcategories';
 
-/** Opções por categoria (slug). Categorias criadas depois usam só o campo "Outro". */
-const options:Record<string,string[]>=Object.fromEntries(Object.entries(subcategories).map(([slug,list])=>[slug,list.map(([,value])=>value)]));
 const MAX=6;
+const plain=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const values=(slug:string)=>(subcategories[slug]||[]).map(([,value])=>value);
+const all=[...new Set(Object.keys(subcategories).flatMap(values))];
 
-/** Monta o campo "profissao" a partir do que foi marcado. */
+/** Monta o campo "profissao": pesquisa, toca para selecionar ou adiciona o que não estiver na lista. */
 export function ActivityPicker({slug,saved}:{slug:string|undefined;saved:string}){
-  const list=options[slug||'']||[];
-  const all=Object.values(options).flat();
-  const parts=saved.split(',').map(s=>s.trim()).filter(Boolean);
-  const [picked,setPicked]=useState(()=>parts.filter(p=>all.includes(p)));
-  const [other,setOther]=useState(()=>parts.filter(p=>!all.includes(p)).join(', '));
-  const chosen=picked.filter(p=>list.includes(p));
-  const value=[...chosen,other.trim()].filter(Boolean).join(', ');
+  const [picked,setPicked]=useState(()=>saved.split(',').map(s=>s.trim()).filter(Boolean));
+  const [text,setText]=useState('');
+  const value=picked.join(', ');
+  const term=plain(text);
+  const has=(o:string)=>picked.some(p=>plain(p)===plain(o));
+  const own=values(slug||'');
+  // Sem digitar: opções da categoria. Digitando: procura em todas, com as da categoria primeiro.
+  const found=(term?[...new Set([...own,...all])].filter(o=>plain(o).includes(term)):own).filter(o=>!has(o)).slice(0,8);
+  const full=picked.length>=MAX;
+  const add=(o:string)=>{if(!has(o)&&!full&&value.length+o.length+2<=200)setPicked(p=>[...p,o]);setText('');};
+  const typed=text.replace(/,/g,' ').trim();
+  const custom=typed.length>1&&!has(typed)&&!all.some(o=>plain(o)===term);
   return <fieldset className="rounded-lg border p-3 space-y-3">
     <legend className="px-1 font-semibold">O que você faz ou vende?</legend>
     <input type="hidden" name="profissao" value={value}/>
-    {list.length>0&&<><p className="text-sm">Toque para marcar (até {MAX}):</p>
-      <div className="flex flex-wrap gap-2">{list.map(o=>{const on=chosen.includes(o);return <button key={o} type="button" aria-pressed={on} disabled={!on&&(chosen.length>=MAX||value.length+o.length+2>200)} onClick={()=>setPicked(p=>on?p.filter(x=>x!==o):[...p,o])} className={`rounded-full border px-3 py-2 text-sm disabled:opacity-40 ${on?'bg-primary text-primary-foreground':'bg-background'}`}>{o}</button>;})}</div></>}
-    <label className="block text-sm">{list.length?'Outro (se não estiver na lista)':'Escreva aqui'}<Input value={other} maxLength={Math.max(0,200-chosen.join(', ').length-2)} onChange={e=>setOther(e.target.value)}/></label>
+    <Input type="search" aria-label="Pesquisar o que você faz ou vende" placeholder="Pesquise: pizza, eletricista, celular..." value={text} maxLength={60} disabled={full} onChange={e=>setText(e.target.value)}
+      onKeyDown={e=>{if(e.key!=='Enter')return;e.preventDefault();const first=term?found[0]:undefined;if(first)add(first);else if(custom)add(typed);}}/>
+    {!full&&<div className="flex flex-wrap gap-2">
+      {found.map(o=><button key={o} type="button" onClick={()=>add(o)} className="rounded-full border bg-background px-3 py-2 text-sm">{o}</button>)}
+      {custom&&<button type="button" onClick={()=>add(typed)} className="rounded-full border border-dashed px-3 py-2 text-sm">+ Adicionar “{typed}”</button>}
+    </div>}
+    {picked.length>0&&<div className="space-y-2"><p className="text-sm font-semibold">Selecionados (toque para tirar):</p>
+      <div className="flex flex-wrap gap-2">{picked.map(o=><button key={o} type="button" aria-label={`Tirar ${o}`} onClick={()=>setPicked(p=>p.filter(x=>x!==o))} className="rounded-full border bg-primary px-3 py-2 text-sm text-primary-foreground">{o} ×</button>)}</div></div>}
+    {full&&<p className="text-sm">Você já escolheu {MAX}. Tire um para colocar outro.</p>}
   </fieldset>;
 }
