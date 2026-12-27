@@ -3,12 +3,7 @@ import {Input} from '@/components/ui/input';
 import {subcategories} from '@/lib/subcategories';
 
 /** Opções por categoria (slug). Categorias criadas depois usam só o campo "Outro". */
-const options:Record<string,string[]>={
-  'comida':['Açaí','Hambúrguer','Pizza','Espetinho','Marmita','Lanches','Salgados','Doces e bolos','Sorvete','Pastel','Restaurante','Bebidas','Cozinheira'],
-  'casa-e-obra':['Eletricista','Pedreiro','Encanador','Pintor','Gesseiro','Montador de móveis','Móveis planejados','Serralheiro','Energia solar','Diarista','Mecânico','Guincho'],
-  ...Object.fromEntries(Object.entries(subcategories).map(([slug,list])=>[slug,list.map(([,value])=>value)])),
-  'lojas':['Celulares e acessórios','Roupas','Roupa infantil','Calçados','Motos','Veículos','Peças e oficina','Móveis','Material de construção','Cosméticos','Mercadinho'],
-};
+const options:Record<string,string[]>=Object.fromEntries(Object.entries(subcategories).map(([slug,list])=>[slug,list.map(([,value])=>value)]));
 const MAX=6;
 
 /** Monta o campo "profissao" a partir do que foi marcado. */
