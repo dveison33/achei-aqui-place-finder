@@ -14,7 +14,8 @@ export const subcategories:Record<string,[string,string][]>={
   'academia':same('Academia','Personal trainer','Aulas de dança','Artes marciais'),
   'festas':same('Decoração','Bolos e doces para festa','Som e iluminação','Fotógrafo','Buffet','Aluguel de brinquedos'),
   'aulas':same('Reforço escolar','Idiomas','Música','Informática','Cursos profissionalizantes'),
-  'advogado-contador':same('Advogado','Contador'),
+  'advogado':same('Advogado trabalhista','Advogado previdenciário (INSS)','Advogado de família','Advogado civil','Advogado criminal'),
+  'contador':same('Contador','Abertura de MEI','Imposto de renda','Contabilidade para empresas'),
   'ar-condicionado':[['Comprar ar-condicionado','Venda de ar-condicionado'],['Instalação','Instalação de ar-condicionado'],['Manutenção','Manutenção de ar-condicionado']],
   'conserto-de-eletronicos':[['Notebook','Conserto de notebook'],['Tablet','Conserto de tablet'],['TV','Conserto de TV'],['Celular','Conserto de celular'],['Micro-ondas','Conserto de micro-ondas'],['Geladeira','Conserto de geladeira']],
 };
