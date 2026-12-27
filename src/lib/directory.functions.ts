@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { professionalSchema, consentSchema, reviewSchema, responseSchema, reportSchema, canReview, serviceLabel, rankScore } from './directory-rules';
 import { isOpenNow } from './hours';
 import { allowedMenu } from './menu';
+import { parseJobs, isActive } from './jobs';
 export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object({q:z.string().max(200).optional(),categoria:z.string().max(150).optional(),cidade:z.string().max(150).optional()})).handler(async({data})=>{
  const {publicClient}=await import('./directory.server'); const db=publicClient();
  const [cities,categories]=await Promise.all([db.from('cidades').select('id,nome,estado,slug').eq('oculto',false).order('nome'),db.from('categorias').select('id,nome,slug').eq('oculto',false).order('nome')]);
@@ -49,3 +50,11 @@ export const createReview=createServerFn({method:'POST'}).middleware([requireSup
 });
 export const createResponse=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(responseSchema).handler(async({context,data})=>{const r=await context.supabase.from('respostas_avaliacoes').insert({...data,autor_id:context.userId});if(r.error)throw new Error('Só o profissional pode responder, uma vez, a uma avaliação publicada.');return {ok:true};});
 export const createReport=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(reportSchema).handler(async({context,data})=>{const r=await context.supabase.from('denuncias').insert({...data,avaliacao_id:data.avaliacao_id??null,autor_id:context.userId,situacao:'pendente'});if(r.error)throw new Error('Não foi possível enviar a denúncia.');return {ok:true};});
+
+export const getJobs=createServerFn({method:'GET'}).inputValidator(z.object({cidade:z.string().max(150).optional()})).handler(async({data})=>{
+ const {publicClient}=await import('./directory.server');const db=publicClient();
+ const {data:rows,error}=await db.from('profissionais').select('id,nome,bairro,whatsapp,vagas,cidades(slug)').limit(500);
+ if(error){console.error('Falha nas vagas',error);throw new Error('Não foi possível carregar as vagas.');}
+ const city=data.cidade||'crateus-ce';
+ return (rows||[]).filter(p=>p.cidades?.slug===city).flatMap(p=>parseJobs(p.vagas).filter(j=>isActive(j)).map(j=>({...j,profissional_id:p.id,terceiro:Boolean(j.empresa),empresa:j.empresa||p.nome,bairro:j.empresa?'':p.bairro,whatsapp:j.whatsapp||p.whatsapp}))).sort((a,b)=>b.criada.localeCompare(a.criada));
+});
