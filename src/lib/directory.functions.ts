@@ -5,16 +5,20 @@ import { professionalSchema, consentSchema, reviewSchema, responseSchema, report
 import { isOpenNow } from './hours';
 import { allowedMenu } from './menu';
 import { parseJobs, isActive } from './jobs';
+import { subcategories } from './subcategories';
 export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object({q:z.string().max(200).optional(),categoria:z.string().max(150).optional(),cidade:z.string().max(150).optional()})).handler(async({data})=>{
  const {publicClient}=await import('./directory.server'); const db=publicClient();
  const [cities,categories]=await Promise.all([db.from('cidades').select('id,nome,estado,slug').eq('oculto',false).order('nome'),db.from('categorias').select('id,nome,slug').eq('oculto',false).order('nome')]);
  let query=db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,atendimento,whatsapp,fotos,destaque,cidade_id,categoria_id,cidades(nome,estado),categorias(nome)').order('destaque',{ascending:false}).order('nome').limit(500);
  const city=cities.data?.find(c=>c.slug===(data.cidade||'crateus-ce')) || (!data.cidade?cities.data?.[0]:undefined); if(city)query=query.eq('cidade_id',city.id); else query=query.eq('cidade_id','00000000-0000-0000-0000-000000000000');
- const cat=categories.data?.find(c=>c.slug===data.categoria);if(cat)query=query.eq('categoria_id',cat.id);else if(data.categoria)query=query.eq('categoria_id','00000000-0000-0000-0000-000000000000');
+ const cat=categories.data?.find(c=>c.slug===data.categoria);if(!cat&&data.categoria)query=query.eq('categoria_id','00000000-0000-0000-0000-000000000000');
  const result=await query;
  if(cities.error||categories.error||result.error){console.error('Falha no guia',cities.error||categories.error||result.error);throw new Error('Não foi possível carregar o guia. Tente novamente.');}
  const q=(data.q||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const professionals=(result.data||[]).filter(p=>`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${serviceLabel(p.atendimento)}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
+ // Aparece na categoria do cadastro e nas outras em que marcou alguma subcategoria.
+ const subs=new Set((subcategories[cat?.slug||'']||[]).map(([,value])=>value));
+ const inCategory=(result.data||[]).filter(p=>!cat||p.categoria_id===cat.id||p.profissao.split(',').some(v=>subs.has(v.trim())));
+ const professionals=inCategory.filter(p=>`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${serviceLabel(p.atendimento)}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
  // Nas buscas só aparece quem está aberto; horário não informado continua aparecendo.
  const searching=Boolean(q||data.categoria);
  const open=searching?professionals.filter(p=>isOpenNow(p.horario)!==false):professionals;
