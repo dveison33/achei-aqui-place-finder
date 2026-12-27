@@ -171,3 +171,11 @@ body{font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}button,
 
 /* Durante a pesquisa ficam só o campo de busca e os resultados. */
 .searching .hero-copy>:not(.search-panel),.searching .hero-art,.searching .category-section,.searching .business-banner,.searching .trust-grid{display:none}.searching .hero-grid{display:block;min-height:0}.searching .hero-copy{padding-block:18px}.searching .search-panel{margin-top:0}
+
+/* Subcategorias: quadros baixos, para não ocupar a tela toda. */
+.category-grid.sub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sub-grid .category-tile{flex-direction:row;align-items:center;min-height:56px;padding:10px;gap:8px}
+.sub-grid .category-tile h3{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.sub-grid .category-tile>svg{display:none}
+.sub-grid .category-icon svg{width:20px;height:20px}
+@media(min-width:800px){.category-grid.sub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
