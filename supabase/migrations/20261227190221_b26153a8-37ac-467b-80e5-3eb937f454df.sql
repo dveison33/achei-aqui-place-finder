@@ -1,0 +1,1 @@
+ALTER TABLE public.profissionais ADD COLUMN vagas jsonb NOT NULL DEFAULT '[]'::jsonb CONSTRAINT vagas_validas CHECK (jsonb_typeof(vagas)='array' AND pg_column_size(vagas) < 20000);

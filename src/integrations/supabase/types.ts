@@ -379,6 +379,7 @@ export type Database = {
           situacao: string
           updated_at: string
           user_id: string
+          vagas: NonNullable<Json>
           whatsapp: string
         }
         ComputedFields: never
@@ -406,6 +407,7 @@ export type Database = {
           situacao?: string
           updated_at?: string
           user_id: string
+          vagas?: NonNullable<Json>
           whatsapp: string
         }
         Update: {
@@ -432,6 +434,7 @@ export type Database = {
           situacao?: string
           updated_at?: string
           user_id?: string
+          vagas?: NonNullable<Json>
           whatsapp?: string
         }
         Relationships: [
