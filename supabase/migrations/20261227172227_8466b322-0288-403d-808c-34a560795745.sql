@@ -1,0 +1,1 @@
+ALTER TABLE public.profissionais ADD COLUMN cardapio jsonb CONSTRAINT cardapio_tamanho CHECK (cardapio IS NULL OR (jsonb_typeof(cardapio)='object' AND pg_column_size(cardapio) < 40000));

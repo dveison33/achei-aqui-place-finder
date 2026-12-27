@@ -360,6 +360,7 @@ export type Database = {
           aprovado: boolean
           autorizou_divulgacao: boolean
           bairro: string
+          cardapio: Json | null
           categoria_id: string
           cidade_id: string
           created_at: string
@@ -385,6 +386,7 @@ export type Database = {
           aprovado?: boolean
           autorizou_divulgacao?: boolean
           bairro?: string
+          cardapio?: Json | null
           categoria_id: string
           cidade_id: string
           created_at?: string
@@ -409,6 +411,7 @@ export type Database = {
           aprovado?: boolean
           autorizou_divulgacao?: boolean
           bairro?: string
+          cardapio?: Json | null
           categoria_id?: string
           cidade_id?: string
           created_at?: string
