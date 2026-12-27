@@ -1,0 +1,1 @@
+ALTER TABLE public.profissionais ADD COLUMN atendimento text NOT NULL DEFAULT 'presencial' CONSTRAINT atendimento_valido CHECK (atendimento IN ('presencial','online','ambos'));

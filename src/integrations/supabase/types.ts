@@ -358,6 +358,7 @@ export type Database = {
         Row: {
           aceite_em: string | null
           aprovado: boolean
+          atendimento: string
           autorizou_divulgacao: boolean
           bairro: string
           cardapio: Json | null
@@ -384,6 +385,7 @@ export type Database = {
         Insert: {
           aceite_em?: string | null
           aprovado?: boolean
+          atendimento?: string
           autorizou_divulgacao?: boolean
           bairro?: string
           cardapio?: Json | null
@@ -409,6 +411,7 @@ export type Database = {
         Update: {
           aceite_em?: string | null
           aprovado?: boolean
+          atendimento?: string
           autorizou_divulgacao?: boolean
           bairro?: string
           cardapio?: Json | null
