@@ -16,3 +16,6 @@ export function freePeriodLabel(until:string) { return `Período grátis até ${
 
 /** Selo mostrado na busca e no anúncio. */
 export const serviceLabel=(v:string)=>v==='online'?'Só atendimento online':v==='ambos'?'Atendimento presencial e online':'Atendimento presencial';
+
+/** Nota para ordenar: poucas avaliações pesam menos (começa como 5 avaliações de 3,5). */
+export const rankScore=(sum:number,count:number)=>(sum+3.5*5)/(count+5);
