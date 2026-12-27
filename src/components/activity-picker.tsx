@@ -4,8 +4,8 @@ import {Input} from '@/components/ui/input';
 /** Opções por categoria (slug). Categorias criadas depois usam só o campo "Outro". */
 const options:Record<string,string[]>={
   'comida':['Açaí','Hambúrguer','Pizza','Espetinho','Marmita','Lanches','Salgados','Doces e bolos','Sorvete','Pastel','Restaurante','Bebidas','Cozinheira'],
-  'casa-e-obra':['Eletricista','Pedreiro','Encanador','Pintor','Gesseiro','Técnico em ar-condicionado','Montador de móveis','Móveis planejados','Serralheiro','Energia solar','Diarista','Mecânico','Guincho'],
-  'lojas':['Celulares e acessórios','Conserto de celular','Roupas','Roupa infantil','Calçados','Motos','Veículos','Peças e oficina','Móveis','Material de construção','Cosméticos','Mercadinho'],
+  'casa-e-obra':['Eletricista','Pedreiro','Encanador','Pintor','Gesseiro','Venda de ar-condicionado','Instalação de ar-condicionado','Manutenção de ar-condicionado','Montador de móveis','Móveis planejados','Serralheiro','Energia solar','Diarista','Mecânico','Guincho'],
+  'lojas':['Venda de ar-condicionado','Instalação de ar-condicionado','Manutenção de ar-condicionado','Celulares e acessórios','Conserto de celular','Roupas','Roupa infantil','Calçados','Motos','Veículos','Peças e oficina','Móveis','Material de construção','Cosméticos','Mercadinho'],
 };
 const MAX=5;
 
