@@ -1,4 +1,4 @@
-import {matches} from './search';
+import {matchesAd} from './search';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -19,7 +19,7 @@ export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object
  // Aparece na categoria do cadastro e nas outras em que marcou alguma subcategoria.
  const subs=new Set((subcategories[cat?.slug||'']||[]).map(([,value])=>value));
  const inCategory=(result.data||[]).filter(p=>!cat||p.categoria_id===cat.id||p.profissao.split(',').some(v=>subs.has(v.trim())));
- const professionals=inCategory.filter(p=>matches(`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${p.categorias?.nome||''} ${serviceLabel(p.atendimento)}`,q));
+ const professionals=inCategory.filter(p=>matchesAd(`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${p.categorias?.nome||''} ${serviceLabel(p.atendimento)}`,q));
  // Quem está fechado continua aparecendo, depois dos abertos.
  const open=professionals;
  const closedCount=0;
