@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
-import {supabase} from '@/integrations/supabase/client';
+import {registerClick} from '@/lib/clicks';
 import {whatsappUrl} from '@/lib/directory-rules';
 import {money,total,orderMessage,type CartLine,type Menu} from '@/lib/menu';
 import {pixCode} from '@/lib/pix';
@@ -52,7 +52,7 @@ export function OrderMenu({id,store,city,whatsapp,menu}:{id:string;store:string;
     </div>)}
     {cart.length>0&&<form className="rounded-lg border p-4 space-y-3" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const get=(k:string)=>String(f.get(k)||'').trim();
       const text=orderMessage(store,cart,{nome:get('nome'),entrega:delivery,endereco:get('endereco'),pagamento:get('pagamento'),obs:get('obs')},fee);
-      void supabase.from('cliques').insert({profissional_id:id,tipo:'whatsapp'}).then(()=>{});
+      registerClick(id,'whatsapp');
       window.open(`${whatsappUrl(whatsapp)}?text=${encodeURIComponent(text)}`,'_blank','noopener');}}>
       <h3 className="font-bold text-lg">Seu carrinho</h3>
       {cart.map((l,i)=><div key={i} className="flex items-center gap-2">
