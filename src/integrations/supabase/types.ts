@@ -17,6 +17,7 @@ export type Database = {
       assinaturas: {
         Row: {
           created_at: string
+          garantia_seguidos: number
           gratis_ate: string | null
           id: string
           pagamento_confirmado: boolean
@@ -28,6 +29,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          garantia_seguidos?: number
           gratis_ate?: string | null
           id?: string
           pagamento_confirmado?: boolean
@@ -38,6 +40,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          garantia_seguidos?: number
           gratis_ate?: string | null
           id?: string
           pagamento_confirmado?: boolean
@@ -236,6 +239,7 @@ export type Database = {
           profissional_id: string
           tipo: string
           updated_at: string
+          visitante: string | null
         }
         ComputedFields: never
         Insert: {
@@ -244,6 +248,7 @@ export type Database = {
           profissional_id: string
           tipo?: string
           updated_at?: string
+          visitante?: string | null
         }
         Update: {
           created_at?: string
@@ -251,6 +256,7 @@ export type Database = {
           profissional_id?: string
           tipo?: string
           updated_at?: string
+          visitante?: string | null
         }
         Relationships: [
           {
@@ -317,6 +323,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      garantia_config: {
+        Row: {
+          ativa: boolean
+          id: boolean
+          max_seguidos: number
+          meta_destaque: number
+          meta_normal: number
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          id?: boolean
+          max_seguidos?: number
+          meta_destaque?: number
+          meta_normal?: number
+        }
+        Update: {
+          ativa?: boolean
+          id?: boolean
+          max_seguidos?: number
+          meta_destaque?: number
+          meta_normal?: number
+        }
+        Relationships: []
       }
       pagamentos: {
         Row: {
@@ -583,6 +614,18 @@ export type Database = {
         Returns: {
           termo: string
           total: number
+        }[]
+      }
+      situacao_garantia: {
+        Args: { _prof: string }
+        Returns: {
+          ativa: boolean
+          contatos: number
+          fim: string
+          max_seguidos: number
+          meta: number
+          perfil_completo: boolean
+          seguidos: number
         }[]
       }
     }
