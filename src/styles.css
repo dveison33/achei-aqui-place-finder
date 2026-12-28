@@ -187,3 +187,14 @@ body{font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}button,
 .card-placeholder img,.profile-cover img{object-fit:contain}
 .card-placeholder img.cover-blur,.profile-cover img.cover-blur{object-fit:cover;filter:blur(18px);transform:scale(1.15)}
 .open-badge{position:absolute;right:10px;top:10px;z-index:2;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+
+/* Celular: duas lojas por linha. */
+@media(max-width:600px){
+.professional-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.professional-card{min-height:0;min-width:0;overflow-wrap:anywhere}
+.professional-card .p-5{padding:10px}
+.professional-card h3{font-size:15px;line-height:1.25}
+.professional-card p{font-size:12px}
+.professional-card .open-badge{right:6px;top:6px;font-size:11px;padding:2px 8px}
+.professional-card .highlight-label{left:6px;font-size:10px}
+}
