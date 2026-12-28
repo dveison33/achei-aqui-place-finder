@@ -198,3 +198,14 @@ body{font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}button,
 .professional-card .open-badge{right:6px;top:6px;font-size:11px;padding:2px 8px}
 .professional-card .highlight-label{left:6px;font-size:10px}
 }
+
+/* Quadros de categoria: ícone redondo colorido, nome e quantidade. */
+.cat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:800px){.cat-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}}
+.cat-tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 4px;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+.cat-tile.selected{outline:2px solid var(--primary)}
+.cat-tile h3{font-size:12px;font-weight:700;line-height:1.2;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+.cat-tile p{font-size:10px;color:var(--muted-foreground)}
+.cat-icon{width:46px;height:46px;border-radius:999px;display:grid;place-items:center;color:#fff}
+.cat-icon svg{width:23px;height:23px}
+.cat-c0{background:#e4552d}.cat-c1{background:#c2427c}.cat-c2{background:#0d7c86}.cat-c3{background:#3c5a80}.cat-c4{background:#b77a1f}.cat-c5{background:#6d4ba0}.cat-c6{background:#2e7d4f}
