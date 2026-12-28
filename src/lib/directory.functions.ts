@@ -1,3 +1,4 @@
+import {matches} from './search';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -14,21 +15,21 @@ export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object
  const cat=categories.data?.find(c=>c.slug===data.categoria);if(!cat&&data.categoria)query=query.eq('categoria_id','00000000-0000-0000-0000-000000000000');
  const result=await query;
  if(cities.error||categories.error||result.error){console.error('Falha no guia',cities.error||categories.error||result.error);throw new Error('Não foi possível carregar o guia. Tente novamente.');}
- const q=(data.q||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const q=(data.q||'').trim();
  // Aparece na categoria do cadastro e nas outras em que marcou alguma subcategoria.
  const subs=new Set((subcategories[cat?.slug||'']||[]).map(([,value])=>value));
  const inCategory=(result.data||[]).filter(p=>!cat||p.categoria_id===cat.id||p.profissao.split(',').some(v=>subs.has(v.trim())));
- const professionals=inCategory.filter(p=>`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${serviceLabel(p.atendimento)}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(q));
- // Nas buscas só aparece quem está aberto; horário não informado continua aparecendo.
- const searching=Boolean(q||data.categoria);
- const open=searching?professionals.filter(p=>isOpenNow(p.horario)!==false):professionals;
- const closedCount=professionals.length-open.length;
+ const professionals=inCategory.filter(p=>matches(`${p.nome} ${p.profissao} ${p.bairro} ${p.descricao} ${p.categorias?.nome||''} ${serviceLabel(p.atendimento)}`,q));
+ // Quem está fechado continua aparecendo, depois dos abertos.
+ const open=professionals;
+ const closedCount=0;
  // Ordem: assinantes Destaque, depois a melhor nota considerando a quantidade de avaliações, depois nome.
  const notes=open.length?await db.from('avaliacoes').select('profissional_id,nota').eq('publicada',true).in('profissional_id',open.map(p=>p.id)):null;
  if(notes?.error)console.error('Falha ao ordenar por avaliações',notes.error);
  const stats=new Map<string,{sum:number;count:number}>();for(const r of notes?.data||[]){const t=stats.get(r.profissional_id)||{sum:0,count:0};stats.set(r.profissional_id,{sum:t.sum+r.nota,count:t.count+1});}
  const of=(id:string)=>stats.get(id)||{sum:0,count:0};const score=(id:string)=>rankScore(of(id).sum,of(id).count);
- const ranked=[...open].sort((a,b)=>Number(b.destaque)-Number(a.destaque)||score(b.id)-score(a.id)||of(b.id).count-of(a.id).count||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,60);
+ const closed=(h:string)=>Number(isOpenNow(h)===false);
+ const ranked=[...open].sort((a,b)=>closed(a.horario)-closed(b.horario)||Number(b.destaque)-Number(a.destaque)||score(b.id)-score(a.id)||of(b.id).count-of(a.id).count||a.nome.localeCompare(b.nome,'pt-BR')).slice(0,60);
  // A capa é a primeira foto da lista, escolhida pelo profissional.
  const covers=ranked.map(p=>p.fotos[0]).filter((path):path is string=>Boolean(path));
  const signed=covers.length?(await db.storage.from('fotos-profissionais').createSignedUrls(covers,300)).data||[]:[];
