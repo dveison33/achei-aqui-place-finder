@@ -63,3 +63,11 @@ export const getJobs=createServerFn({method:'GET'}).inputValidator(z.object({cid
  const city=data.cidade||'crateus-ce';
  return (rows||[]).filter(p=>p.cidades?.slug===city).flatMap(p=>parseJobs(p.vagas).filter(j=>isActive(j)).map(j=>({...j,profissional_id:p.id,terceiro:Boolean(j.empresa),empresa:j.empresa||p.nome,bairro:j.empresa?'':p.bairro,whatsapp:j.whatsapp||p.whatsapp}))).sort((a,b)=>b.criada.localeCompare(a.criada));
 });
+
+export const getMarkets=createServerFn({method:'GET'}).inputValidator(z.object({cidade:z.string().max(150).optional()})).handler(async({data})=>{
+ const {publicClient}=await import('./directory.server');const db=publicClient();
+ const {data:rows,error}=await db.from('profissionais').select('id,nome,profissao,bairro,horario,atendimento,latitude,longitude,cidades(slug)').limit(500);
+ if(error){console.error('Falha nos mercadinhos',error);throw new Error('Não foi possível carregar os mercadinhos.');}
+ const city=data.cidade||'crateus-ce';
+ return (rows||[]).filter(p=>p.cidades?.slug===city&&p.atendimento!=='online'&&/mercad|mercearia|mercantil/i.test(`${p.nome} ${p.profissao}`)).flatMap(p=>p.latitude==null||p.longitude==null?[]:[{id:p.id,nome:p.nome,bairro:p.bairro,horario:p.horario,latitude:p.latitude,longitude:p.longitude}]);
+});
