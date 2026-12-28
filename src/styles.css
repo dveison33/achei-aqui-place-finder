@@ -179,3 +179,10 @@ body{font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}button,
 .sub-grid .category-tile>svg,.sub-grid .category-tile p{display:none}
 .sub-grid .category-icon svg{width:20px;height:20px}
 @media(min-width:800px){.category-grid.sub-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Capa: a foto aparece inteira, sem cortar; o fundo desfocado preenche as sobras. */
+.card-placeholder{height:auto;aspect-ratio:16/9;overflow:hidden}
+.profile-cover{position:relative;overflow:hidden}
+.profile-cover img{position:absolute;inset:0;width:100%;height:100%}
+.card-placeholder img,.profile-cover img{object-fit:contain}
+.card-placeholder img.cover-blur,.profile-cover img.cover-blur{object-fit:cover;filter:blur(18px);transform:scale(1.15)}
