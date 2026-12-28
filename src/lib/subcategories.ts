@@ -1,9 +1,9 @@
 /** Subcategorias: [texto do quadro, texto gravado no cadastro]. */
 const same=(...names:string[]):[string,string][]=>names.map(n=>[n,n]);
 export const subcategories:Record<string,[string,string][]>={
-  'comida':same('Açaí','Padaria','Frutaria','Hambúrguer','Pizza','Espetinho','Marmita','Lanches','Salgados','Doces e bolos','Sorvete','Pastel','Restaurante','Bebidas','Cozinheira'),
+  'comida':same('Açaí','Padaria','Hambúrguer','Pizza','Espetinho','Marmita','Lanches','Salgados','Doces e bolos','Sorvete','Pastel','Restaurante','Bebidas','Cozinheira'),
   'casa-e-obra':same('Eletricista','Pedreiro','Encanador','Pintor','Gesseiro','Montador de móveis','Móveis planejados','Serralheiro','Energia solar','Diarista','Mecânico'),
-  'lojas':same('Celulares e acessórios','Motos','Carros','Peças e oficina','Móveis','Material de construção','Cosméticos','Mercadinho'),
+  'lojas':same('Celulares e acessórios','Motos','Carros','Peças e oficina','Móveis','Material de construção','Cosméticos','Mercadinho','Frutaria'),
   'roupas':same('Moda fitness','Moda praia','Moda kids','Moda masculina','Moda feminina'),
   'calcados':same('Tênis masculino','Tênis feminino','Tênis para corrida','Sapatos masculinos','Sapatos femininos','Sandálias femininas','Havaianas'),
   'beleza':same('Barbearia','Salão de beleza','Maquiadora','Designer de sobrancelhas','Manicure'),
