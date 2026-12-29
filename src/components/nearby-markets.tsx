@@ -3,6 +3,7 @@ import {Link} from '@tanstack/react-router';
 import {useQuery} from '@tanstack/react-query';
 import {Button} from '@/components/ui/button';
 import {getMarkets} from '@/lib/directory.functions';
+import {whatsappUrl} from '@/lib/directory-rules';
 import {isOpenNow} from '@/lib/hours';
 import {distanceKm,formatDistance} from '@/lib/distance';
 
@@ -33,7 +34,7 @@ export function NearbyMarkets({cidade}:{cidade?:string|undefined}){
       <strong>{m.nome}</strong>
       <p className="text-sm">{formatDistance(m.km)} em linha reta{m.bairro?` · ${m.bairro}`:''}{open!==null&&<span className={`font-bold ${open?'text-green-700':'text-red-700'}`}> · {open?'Aberto':'Fechado'}</span>}</p>
       <div className="flex flex-wrap gap-3 mt-3">
-        <Button asChild><Link to="/profissional/$id" params={{id:m.id}}>Ver e falar</Link></Button>
+        {m.perfil?<Button asChild><Link to="/profissional/$id" params={{id:m.id}}>Ver e falar</Link></Button>:m.whatsapp&&<Button asChild><a href={whatsappUrl(m.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>}
         <Button asChild variant="outline"><a href={`https://www.google.com/maps/dir/?api=1&destination=${m.latitude},${m.longitude}`} target="_blank" rel="noopener noreferrer">Como chegar</a></Button>
       </div>
     </div>;})}

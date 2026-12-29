@@ -73,5 +73,8 @@ export const getMarkets=createServerFn({method:'GET'}).inputValidator(z.object({
  const {data:rows,error}=await db.from('profissionais').select('id,nome,profissao,bairro,horario,atendimento,latitude,longitude,cidades(slug)').limit(500);
  if(error){console.error('Falha nos mercadinhos',error);throw new Error('Não foi possível carregar os mercadinhos.');}
  const city=data.cidade||'crateus-ce';
- return (rows||[]).filter(p=>p.cidades?.slug===city&&p.atendimento!=='online'&&/mercad|mercearia|mercantil/i.test(`${p.nome} ${p.profissao}`)).flatMap(p=>p.latitude==null||p.longitude==null?[]:[{id:p.id,nome:p.nome,bairro:p.bairro,horario:p.horario,latitude:p.latitude,longitude:p.longitude}]);
+ const listed=(rows||[]).filter(p=>p.cidades?.slug===city&&p.atendimento!=='online'&&/mercad|mercearia|mercantil/i.test(`${p.nome} ${p.profissao}`)).flatMap(p=>p.latitude==null||p.longitude==null?[]:[{perfil:true,whatsapp:'',id:p.id,nome:p.nome,bairro:p.bairro,horario:p.horario,latitude:p.latitude,longitude:p.longitude}]);
+ const added=await db.from('mercados').select('id,nome,latitude,longitude,whatsapp,cidades(slug)').limit(500);
+ if(added.error)console.error('Falha nos mercados do administrador',added.error);
+ return [...listed,...(added.data||[]).filter(m=>m.cidades?.slug===city).map(m=>({perfil:false,id:m.id,nome:m.nome,bairro:'',horario:'',latitude:m.latitude,longitude:m.longitude,whatsapp:m.whatsapp}))];
 });
