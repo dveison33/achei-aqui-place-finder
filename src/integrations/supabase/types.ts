@@ -357,6 +357,7 @@ export type Database = {
           latitude: number
           longitude: number
           nome: string
+          tipo: string
           whatsapp: string
         }
         ComputedFields: never
@@ -367,6 +368,7 @@ export type Database = {
           latitude: number
           longitude: number
           nome: string
+          tipo?: string
           whatsapp?: string
         }
         Update: {
@@ -376,6 +378,7 @@ export type Database = {
           latitude?: number
           longitude?: number
           nome?: string
+          tipo?: string
           whatsapp?: string
         }
         Relationships: [

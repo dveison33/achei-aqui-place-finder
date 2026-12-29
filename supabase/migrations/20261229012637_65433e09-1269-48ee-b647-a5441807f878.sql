@@ -1,0 +1,1 @@
+ALTER TABLE public.mercados ADD COLUMN tipo text NOT NULL DEFAULT 'mercado' CHECK (tipo IN ('mercado','academia'));
