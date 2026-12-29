@@ -268,3 +268,7 @@ h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 .back-button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
 .sub-list{display:grid;gap:8px}
 .sub-list a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+
+.sub-icon{flex:none;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;color:#fff}
+.sub-list a{justify-content:flex-start}
+.sub-list a>svg:last-child{margin-left:auto;color:var(--muted-foreground)}
