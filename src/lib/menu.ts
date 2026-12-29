@@ -6,7 +6,9 @@ const price=z.number().min(0).max(10000);
 const option=z.object({nome:name,preco:price});
 
 export const menuSchema=z.object({
-  itens:z.array(z.object({nome:name,descricao:z.string().trim().max(200),preco:price.positive()})).max(80),
+  itens:z.array(z.object({nome:name,descricao:z.string().trim().max(200),preco:price.positive(),
+    // Caminho no armazenamento ou desenho de demonstração do próprio site.
+    foto:z.string().regex(/^(\/demo\/[a-z-]+\.svg|[0-9a-f-]{36}\/[0-9a-f-]{36}\/m[0-9a-z]{6,12})$/).optional()})).max(80),
   montar:z.object({
     titulo:name,
     tamanhos:z.array(z.object({nome:name,preco:price.positive()})).min(1).max(10),

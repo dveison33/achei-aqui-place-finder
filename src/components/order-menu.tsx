@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {ShoppingBag,UtensilsCrossed} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {registerClick} from '@/lib/clicks';
@@ -46,11 +47,13 @@ export function OrderMenu({id,store,city,whatsapp,menu}:{id:string;store:string;
   return <section className="mt-8 space-y-4">
     <h2 className="text-2xl font-bold">Cardápio</h2>
     {menu.montar&&<Builder data={menu.montar} add={add}/>}
-    {menu.itens.map((item,i)=><div key={i} className="flex items-center gap-3 border-b py-2">
-      <div className="flex-1"><strong>{item.nome}</strong>{item.descricao&&<p className="text-sm">{item.descricao}</p>}<p>{money(item.preco)}</p></div>
-      <Button type="button" variant="outline" onClick={()=>add({nome:item.nome,detalhe:'',preco:item.preco,qtd:1})}>Adicionar</Button>
-    </div>)}
-    {cart.length>0&&<form className="rounded-lg border p-4 space-y-3" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const get=(k:string)=>String(f.get(k)||'').trim();
+    <div className="menu-grid">{menu.itens.map((item,i)=>{const qtd=cart.find(l=>l.nome===item.nome&&!l.detalhe)?.qtd;return <article key={i} className="menu-card">
+      <div className="menu-photo">{item.foto?<img src={item.foto} alt={item.nome} loading="lazy"/>:<UtensilsCrossed size={34}/>}{qtd&&<span>{qtd}</span>}</div>
+      <strong>{item.nome}</strong>{item.descricao&&<p>{item.descricao}</p>}<b>{money(item.preco)}</b>
+      <Button type="button" className="w-full" onClick={()=>add({nome:item.nome,detalhe:'',preco:item.preco,qtd:1})}>Adicionar</Button>
+    </article>;})}</div>
+    {cart.length>0&&<a href="#carrinho" className="cart-bar"><ShoppingBag size={20}/><span>Ver carrinho · {cart.reduce((n,l)=>n+l.qtd,0)}</span><strong>{money(total(cart,fee))}</strong></a>}
+    {cart.length>0&&<form id="carrinho" className="scroll-mt-4 rounded-lg border p-4 space-y-3" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const get=(k:string)=>String(f.get(k)||'').trim();
       const text=orderMessage(store,cart,{nome:get('nome'),entrega:delivery,endereco:get('endereco'),pagamento:get('pagamento'),obs:get('obs')},fee);
       registerClick(id,'whatsapp');
       window.open(`${whatsappUrl(whatsapp)}?text=${encodeURIComponent(text)}`,'_blank','noopener');}}>
