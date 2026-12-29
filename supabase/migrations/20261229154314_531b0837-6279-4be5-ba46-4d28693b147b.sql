@@ -1,0 +1,1 @@
+ALTER TABLE public.profissionais ADD COLUMN promocao jsonb CONSTRAINT promocao_valida CHECK (promocao IS NULL OR (jsonb_typeof(promocao)='object' AND pg_column_size(promocao) < 2000));

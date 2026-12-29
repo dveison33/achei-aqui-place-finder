@@ -468,6 +468,7 @@ export type Database = {
           nome: string
           politica_versao: string | null
           profissao: string
+          promocao: Json | null
           situacao: string
           updated_at: string
           user_id: string
@@ -496,6 +497,7 @@ export type Database = {
           nome: string
           politica_versao?: string | null
           profissao: string
+          promocao?: Json | null
           situacao?: string
           updated_at?: string
           user_id: string
@@ -523,6 +525,7 @@ export type Database = {
           nome?: string
           politica_versao?: string | null
           profissao?: string
+          promocao?: Json | null
           situacao?: string
           updated_at?: string
           user_id?: string
