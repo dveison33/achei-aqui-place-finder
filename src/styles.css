@@ -260,3 +260,6 @@ h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 .steps-card li{margin-top:14px}
 .steps-card li p{font-size:14px;color:var(--muted-foreground);margin-top:2px}
 .steps-card .join-button{display:inline-block;margin-top:18px}
+
+/* Nome no topo com a letra antiga, sem quebrar em duas linhas. */
+.brand{font-family:'DM Sans',sans-serif;white-space:nowrap}
