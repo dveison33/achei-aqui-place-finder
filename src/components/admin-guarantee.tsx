@@ -5,7 +5,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 
 type Config={ativa:boolean;meta_normal:number;meta_destaque:number;max_seguidos:number};
-const fields=[['meta_normal','Meta do plano Normal',1000],['meta_destaque','Meta do plano Destaque',1000],['max_seguidos','Máximo de meses grátis seguidos',12]] as const;
+const fields=[['meta_destaque','Meta do plano Destaque',1000],['max_seguidos','Máximo de meses grátis seguidos',12]] as const;
 
 /** Metas da garantia; o banco só deixa o administrador salvar. */
 export function AdminGuarantee(){

@@ -5,7 +5,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {supabase} from '@/integrations/supabase/client';
 
-const plans=[{id:'normal',label:'Normal · R$ 19,90'},{id:'destaque',label:'Destaque · R$ 39,90'}] as const;
+const plans=[{id:'destaque',label:'Destaque · R$ 19,90'}] as const;
 
 export function PlanPayment(){
   const [busy,setBusy]=useState(false);
@@ -31,7 +31,7 @@ export function PlanPayment(){
     void supabase.functions.invoke('pagamentos',{body:{acao:'situacao'}}).then(({data})=>setActive(data?.plano||null));
   },[]);
 
-  async function subscribe(plano:'normal'|'destaque'){
+  async function subscribe(plano:'destaque'){
     setBusy(true);
     const {data,error}=await supabase.functions.invoke('pagamentos',{body:{acao:'assinar',plano,email}});
     if(error||!data?.url){toast.error(data?.erro||'Não foi possível abrir a assinatura. Confira o e-mail do Mercado Pago.');setBusy(false);return;}
@@ -47,7 +47,7 @@ export function PlanPayment(){
     setActive(null);toast.success('Assinatura cancelada.');
   }
 
-  async function pay(plano:'normal'|'destaque'){
+  async function pay(plano:'destaque'){
     setBusy(true);
     const {data,error}=await supabase.functions.invoke('pagamentos',{body:{acao:'criar',plano}});
     if(error||!data?.url){toast.error('Não foi possível abrir o pagamento.');setBusy(false);return;}
@@ -55,14 +55,16 @@ export function PlanPayment(){
   }
 
   return <section className="status-card">
-    <strong>Assinatura mensal no cartão</strong>
-    {active?<><div className="mt-2">Cobrança automática ativa no plano {active==='destaque'?'Destaque':'Normal'}.</div><Button variant="outline" className="mt-2" disabled={busy} onClick={cancel}>Cancelar assinatura</Button></>:<>
-      <div className="mt-2">Renova sozinha todo mês. No período grátis, a primeira cobrança é só perto do fim dele.</div>
+    <strong className="block">Apareça em primeiro com o Destaque</strong>
+    <div className="mt-2">Seu cadastro é grátis para sempre. O Destaque é opcional.</div>
+    <strong className="mt-4 block">Assinatura mensal no cartão</strong>
+    {active?<><div className="mt-2">Cobrança automática ativa no plano Destaque.</div><Button variant="outline" className="mt-2" disabled={busy} onClick={cancel}>Cancelar assinatura</Button></>:<>
+      <div className="mt-2">Renova sozinha todo mês.</div>
       <label className="mt-2 block text-sm">E-mail da sua conta Mercado Pago<Input type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label>
       <div className="admin-actions">{plans.map(p=><Button key={p.id} disabled={busy||!email} onClick={()=>subscribe(p.id)}>{p.label} por mês</Button>)}</div>
     </>}
     <strong className="mt-4 block">Ou pague 30 dias com Pix</strong>
-    <div className="mt-2">Pix ou cartão, sem cobrança automática. Os dias são somados ao período que você já tem.</div>
+    <div className="mt-2">Pix ou cartão, sem cobrança automática. Se você já tem Destaque, os dias são somados.</div>
     <div className="admin-actions">{plans.map(p=><Button key={p.id} variant="outline" disabled={busy} onClick={()=>pay(p.id)}>{p.label}</Button>)}</div>
   </section>;
 }

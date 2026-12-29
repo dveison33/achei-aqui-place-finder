@@ -3,7 +3,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE = 'https://achei-aqui-place-finder.lovable.app';
-const PLANOS = { normal: 19.9, destaque: 39.9 } as const;
+const PLANOS = { destaque: 19.9 } as const;
 const MP = 'https://api.mercadopago.com';
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const token = () => Deno.env.get('MERCADOPAGO_ACCESS_TOKEN')!;
@@ -82,11 +82,8 @@ async function assinatura(req: Request, body: { acao: string; plano?: string; em
     return json({ plano: ativas[0]?.external_reference.split(':')[1] ?? null });
   }
   const plano = body.plano as keyof typeof PLANOS;
-  if (plano !== 'normal' && plano !== 'destaque') return json({ erro: 'Plano inválido.' }, 400);
+  if (plano !== 'destaque') return json({ erro: 'Plano inválido.' }, 400);
   if (ativas.length) return json({ erro: 'Você já tem uma assinatura. Cancele a atual antes de trocar.' });
-  // Quem está no período grátis só é cobrado quando ele estiver acabando.
-  const { data: s } = await admin.from('assinaturas').select('gratis_ate').eq('profissional_id', p.id).maybeSingle();
-  const inicio = s?.gratis_ate ? Date.parse(s.gratis_ate) - 2 * 86400000 : 0;
   const criada = await mp('/preapproval', {
     method: 'POST',
     body: JSON.stringify({
@@ -97,7 +94,6 @@ async function assinatura(req: Request, body: { acao: string; plano?: string; em
       status: 'pending',
       auto_recurring: {
         frequency: 1, frequency_type: 'months', transaction_amount: PLANOS[plano], currency_id: 'BRL',
-        ...(inicio > Date.now() + 86400000 ? { start_date: new Date(inicio).toISOString() } : {}),
       },
     }),
   });
@@ -136,7 +132,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     if (body.acao === 'criar') {
-      if (body.plano !== 'normal' && body.plano !== 'destaque') return json({ erro: 'Plano inválido.' }, 400);
+      if (body.plano !== 'destaque') return json({ erro: 'Plano inválido.' }, 400);
       return await criar(req, body.plano);
     }
     if (['assinar', 'situacao', 'cancelar'].includes(body.acao)) return await assinatura(req, body);
