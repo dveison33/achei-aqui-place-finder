@@ -11,6 +11,7 @@ export function PromoEditor({id,saved}:{id:string;saved:unknown}){
   const [promo,setPromo]=useState(()=>activePromo(saved));
   const [texto,setTexto]=useState(promo?.texto||'');
   const [preco,setPreco]=useState(promo?.preco||'');
+  const [antes,setAntes]=useState(promo?.antes||'');
   const [busy,setBusy]=useState(false);
   async function save(next:Promo|null,message:string){
     setBusy(true);
@@ -20,7 +21,7 @@ export function PromoEditor({id,saved}:{id:string;saved:unknown}){
     setPromo(next);void qc.invalidateQueries({queryKey:['directory']});void qc.invalidateQueries({queryKey:['account']});toast.success(message);
   }
   function publish(){
-    const p=promoSchema.safeParse({texto,preco,data:today()});
+    const p=promoSchema.safeParse({texto,preco,antes,data:today()});
     if(!p.success){toast.error('Escreva a promoção com pelo menos 3 letras.');return;}
     void save(p.data,'Promoção publicada!');
   }
@@ -30,8 +31,9 @@ export function PromoEditor({id,saved}:{id:string;saved:unknown}){
       <p className="text-sm">{promo?'Sua promoção está no ar hoje.':'Aparece na página inicial só no dia em que você publicar.'}</p>
       <label className="block">Promoção<Input value={texto} maxLength={120} placeholder="Ex.: Pizza grande + refrigerante" onChange={e=>setTexto(e.target.value)}/></label>
       <label className="block">Preço (opcional)<Input value={preco} maxLength={40} placeholder="Ex.: R$ 45,00" onChange={e=>setPreco(e.target.value)}/></label>
+      <label className="block">Preço antigo (opcional, só se for verdadeiro)<Input value={antes} maxLength={40} placeholder="Ex.: R$ 55,00" onChange={e=>setAntes(e.target.value)}/></label>
       <Button type="button" className="w-full" disabled={busy} onClick={publish}>{promo?'Atualizar promoção':'Publicar promoção de hoje'}</Button>
-      {promo&&<Button type="button" variant="outline" className="w-full" disabled={busy} onClick={()=>{void save(null,'Promoção retirada.');setTexto('');setPreco('');}}>Retirar promoção</Button>}
+      {promo&&<Button type="button" variant="outline" className="w-full" disabled={busy} onClick={()=>{void save(null,'Promoção retirada.');setTexto('');setPreco('');setAntes('');}}>Retirar promoção</Button>}
     </div>
   </details>;
 }

@@ -293,3 +293,31 @@ h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 .promo-card strong{line-height:1.25}
 .promo-card span{font-weight:800;font-size:18px;margin-top:auto}
 .promo-card em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:2px 8px}
+
+/* Cartões em coluna, no estilo do modelo enviado. */
+.biz-list{display:grid;gap:12px}
+@media(min-width:800px){.biz-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.biz-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px}
+.biz-card.featured{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.biz-head{display:flex;gap:12px;align-items:flex-start}
+.biz-avatar{flex:none;width:52px;height:52px;border-radius:16px;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.biz-card h3{font-size:17px;font-weight:800;line-height:1.2}
+.biz-stars,.biz-meta{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted-foreground)}
+.biz-tags{display:flex;flex-wrap:wrap;gap:6px}
+.biz-tags span{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
+.tag-open{background:#1fa85526;color:#1c9a4e}.tag-closed{background:var(--muted);color:var(--muted-foreground)}
+.tag-sun{background:var(--sun);color:var(--sun-ink)}.tag-example{background:var(--muted);color:var(--muted-foreground);text-transform:uppercase}
+.biz-text{font-size:14px;color:var(--muted-foreground)}
+.biz-actions{display:flex;gap:8px}
+.btn-whats,.btn-more{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;font-weight:700;font-size:14px}
+.btn-whats{flex:1;background:#1fa855;color:#fff}
+.btn-more{padding:0 16px;border:1px solid var(--line);flex:none}
+.btn-more:only-child{flex:1}
+.promo-shop{font-size:12px;font-weight:800;text-transform:uppercase;color:var(--primary)}
+.promo-price{font-size:22px;font-weight:800;color:var(--primary)}
+.promo-price s{margin-left:8px;font-size:14px;font-weight:500;color:var(--muted-foreground)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-weight:700;font-size:14px}
+.chip small{color:var(--muted-foreground)}
+@media(max-width:400px){.mobile-navigation span{font-size:11px}}
+@media(max-width:767px){.mobile-navigation{grid-template-columns:repeat(5,minmax(0,1fr))}}

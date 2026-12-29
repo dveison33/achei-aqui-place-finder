@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { Link, useLocation } from '@tanstack/react-router';
-import { Home, Briefcase, CirclePlus, UserRound } from 'lucide-react';
+import { Home, Tag, Briefcase, CirclePlus, UserRound } from 'lucide-react';
 import { useSession } from '@/lib/session-context';
 
 export function MobileNavigation() {
@@ -9,6 +9,7 @@ export function MobileNavigation() {
   const location = useLocation();
   return <nav className="mobile-navigation" aria-label="Navegação do aplicativo">
     <Link to="/" className={location.pathname === "/" && !location.hash ? "nav-selected" : ""}><Home size={23}/><span>Início</span></Link>
+    <Link to="/" hash="promocoes" className={location.pathname === "/" && location.hash === "promocoes" ? "nav-selected" : ""}><Tag size={23}/><span>Promoções</span></Link>
     <Link to="/" hash="lista" search={{categoria:'vagas'}} className={location.pathname === "/" && location.hash === "lista" ? "nav-selected" : ""}><Briefcase size={23}/><span>Vagas</span></Link>
     <Link to={session ? '/meu-cadastro' : '/auth'} search={session ? {} : { modo: 'cadastro' }}><CirclePlus size={23}/><span>Cadastrar</span></Link>
     <Link to={session ? '/meu-cadastro' : '/auth'}><UserRound size={23}/><span>Minha conta</span></Link>
