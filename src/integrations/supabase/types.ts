@@ -349,6 +349,45 @@ export type Database = {
         }
         Relationships: []
       }
+      mercados: {
+        Row: {
+          cidade_id: string
+          created_at: string
+          id: string
+          latitude: number
+          longitude: number
+          nome: string
+          whatsapp: string
+        }
+        ComputedFields: never
+        Insert: {
+          cidade_id: string
+          created_at?: string
+          id?: string
+          latitude: number
+          longitude: number
+          nome: string
+          whatsapp?: string
+        }
+        Update: {
+          cidade_id?: string
+          created_at?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          nome?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mercados_cidade_id_fkey"
+            columns: ["cidade_id"]
+            isOneToOne: false
+            referencedRelation: "cidades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pagamentos: {
         Row: {
           created_at: string
