@@ -11,7 +11,7 @@ export const subcategories:Record<string,[string,string][]>={
   'transporte':same('Moto táxi','Táxi','Guincho'),
   'funeraria':same('Funerária','Plano funerário'),
   'pets':same('Pet shop','Veterinário','Banho e tosa'),
-  'midia':same('Fotografia','Social mídia','Editor de vídeo','Canal de divulgação'),
+  'midia':same('Fotografia','Social mídia','Editor de vídeo','Gestor de tráfego','Canal de divulgação'),
   'academia':same('Academia','Personal trainer','Crossfit','Aulas de dança','Artes marciais','Quadra de beach tennis','Quadra de futevôlei'),
   'festas':same('Decoração','Bolos e doces para festa','Som e iluminação','Fotógrafo','Buffet','Aluguel de brinquedos'),
   'aulas':same('Reforço escolar','Idiomas','Música','Informática','Cursos profissionalizantes'),
