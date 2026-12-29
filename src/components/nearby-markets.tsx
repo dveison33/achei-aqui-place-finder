@@ -22,12 +22,13 @@ export function NearbyMarkets({cidade}:{cidade?:string|undefined}){
   };
   const list=here?(markets.data||[]).map(m=>({...m,km:distanceKm(here,m)})).sort((a,b)=>a.km-b.km):[];
   return <section id="lista" className="container-wide py-8 grid gap-4">
-    <h2 className="text-2xl font-bold">Mercadinho perto de mim</h2>
-    <p className="text-sm text-muted-foreground">Sua localização é usada só no seu aparelho para calcular a distância. Ela não é salva.</p>
+    <h2 className="text-2xl font-bold">Mercado perto de mim</h2>
+    <p className="text-sm text-muted-foreground">Sua localização é usada só no seu aparelho para calcular a distância. Ela não é salva no Achei Aqui. No botão do Google Maps, o mapa é aberto pelo Google.</p>
     <Button type="button" className="h-12" disabled={status==='locating'} onClick={locate}>{status==='locating'?'Procurando você…':here?'Atualizar minha localização':'Usar minha localização'}</Button>
+    <Button asChild variant="outline" className="h-12"><a href={`https://www.google.com/maps/search/${here?`supermercado/@${here.latitude},${here.longitude},15z`:'?api=1&query=supermercado+perto+de+mim'}`} target="_blank" rel="noopener noreferrer">Ver todos os mercados no Google Maps</a></Button>
     {status==='error'&&<p role="alert" className="text-sm">Não consegui pegar sua localização. Ative o GPS, permita o acesso no navegador e tente de novo.</p>}
     {markets.isError&&<p role="alert" className="text-sm">Não foi possível carregar os mercadinhos. Tente novamente.</p>}
-    {here&&markets.data&&!list.length&&<p>Ainda não há mercadinho cadastrado nesta cidade.</p>}
+    {here&&markets.data&&!list.length&&<p>Ainda não há mercado cadastrado no Achei Aqui. Use o botão do Google Maps acima.</p>}
     {list.map(m=>{const open=isOpenNow(m.horario);return <div key={m.id} className="admin-card">
       <strong>{m.nome}</strong>
       <p className="text-sm">{formatDistance(m.km)} em linha reta{m.bairro?` · ${m.bairro}`:''}{open!==null&&<span className={`font-bold ${open?'text-green-700':'text-red-700'}`}> · {open?'Aberto':'Fechado'}</span>}</p>
