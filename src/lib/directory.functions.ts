@@ -11,7 +11,7 @@ import { subcategories } from './subcategories';
 export const getDirectory=createServerFn({method:'GET'}).inputValidator(z.object({q:z.string().max(200).optional(),categoria:z.string().max(150).optional(),cidade:z.string().max(150).optional()})).handler(async({data})=>{
  const {publicClient}=await import('./directory.server'); const db=publicClient();
  const [cities,categories]=await Promise.all([db.from('cidades').select('id,nome,estado,slug').eq('oculto',false).order('nome'),db.from('categorias').select('id,nome,slug').eq('oculto',false).order('nome')]);
- let query=db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,atendimento,whatsapp,fotos,destaque,vagas,cidade_id,categoria_id,cidades(nome,estado),categorias(nome)').order('destaque',{ascending:false}).order('nome').limit(500);
+ let query=db.from('profissionais').select('id,nome,profissao,bairro,descricao,horario,atendimento,whatsapp,fotos,destaque,vagas,promocao,cidade_id,categoria_id,cidades(nome,estado),categorias(nome)').order('destaque',{ascending:false}).order('nome').limit(500);
  const city=cities.data?.find(c=>c.slug===(data.cidade||'crateus-ce')) || (!data.cidade?cities.data?.[0]:undefined); if(city)query=query.eq('cidade_id',city.id); else query=query.eq('cidade_id','00000000-0000-0000-0000-000000000000');
  const cat=categories.data?.find(c=>c.slug===data.categoria);
  const result=await query;
