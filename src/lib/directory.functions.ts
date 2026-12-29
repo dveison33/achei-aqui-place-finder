@@ -79,3 +79,17 @@ export const getMarkets=createServerFn({method:'GET'}).inputValidator(z.object({
  if(added.error)console.error('Falha nos mercados do administrador',added.error);
  return [...listed,...(added.data||[]).filter(m=>m.cidades?.slug===city).map(m=>({perfil:false,id:m.id,nome:m.nome,bairro:'',horario:'',latitude:m.latitude,longitude:m.longitude,whatsapp:m.whatsapp}))];
 });
+
+/** Tudo o que tem ponto no mapa na cidade; a distância é calculada no aparelho do visitante. */
+export const getPlaces=createServerFn({method:'GET'}).inputValidator(z.object({cidade:z.string().max(150).optional()})).handler(async({data})=>{
+ const {publicClient}=await import('./directory.server');const db=publicClient();
+ const [ads,added]=await Promise.all([
+  db.from('profissionais').select('id,nome,profissao,bairro,horario,atendimento,latitude,longitude,cidades(slug)').limit(500),
+  db.from('mercados').select('id,nome,tipo,latitude,longitude,whatsapp,cidades(slug)').limit(500)]);
+ if(ads.error){console.error('Falha no perto de você',ads.error);throw new Error('Não foi possível carregar os lugares.');}
+ if(added.error)console.error('Falha nos locais do administrador',added.error);
+ const city=data.cidade||'crateus-ce';
+ return [
+  ...(ads.data||[]).filter(p=>p.cidades?.slug===city&&p.atendimento!=='online').flatMap(p=>p.latitude==null||p.longitude==null?[]:[{perfil:true,id:p.id,nome:p.nome,servico:p.profissao,bairro:p.bairro,horario:p.horario,whatsapp:'',latitude:p.latitude,longitude:p.longitude}]),
+  ...(added.data||[]).filter(m=>m.cidades?.slug===city).map(m=>({perfil:false,id:m.id,nome:m.nome,servico:m.tipo==='academia'?'Academia':'Mercado',bairro:'',horario:'',whatsapp:m.whatsapp,latitude:m.latitude,longitude:m.longitude}))];
+});
