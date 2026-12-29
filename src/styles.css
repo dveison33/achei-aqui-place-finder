@@ -284,3 +284,12 @@ h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 .near-banner{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 16px;border:1px solid var(--sun);border-radius:18px;background:var(--card)}
 .near-banner small{display:block;font-size:13px;color:var(--muted-foreground)}
 .near-banner>svg{margin-left:auto}
+
+.promo-block{margin-bottom:16px}
+.promo-block h3{font-size:18px;font-weight:800;margin-bottom:8px}
+.promo-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.promo-card{flex:0 0 72%;max-width:260px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;border:1px solid var(--sun);background:var(--card);border-radius:18px;padding:14px}
+.promo-card small{color:var(--muted-foreground)}
+.promo-card strong{line-height:1.25}
+.promo-card span{font-weight:800;font-size:18px;margin-top:auto}
+.promo-card em{align-self:flex-start;font-style:normal;font-size:11px;font-weight:800;text-transform:uppercase;background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:2px 8px}
