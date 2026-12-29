@@ -2,7 +2,7 @@ import {NearbyMarkets} from '@/components/nearby-markets';
 import {isOpenNow} from '@/lib/hours';
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router';
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
-import { Search,ArrowLeft,ChevronRight,MapPin,ArrowRight,ArrowUpRight,Hammer,UtensilsCrossed,Store,ShieldCheck,Star,Snowflake,Shirt,Footprints,Hotel,Recycle,Calculator,PawPrint,Dumbbell,PartyPopper,GraduationCap,Scale,Scissors,HeartPulse,Car,Flower2,Wrench,Briefcase,Phone,Heart,MessageCircle,Sparkles } from 'lucide-react';
+import { Camera,Search,ArrowLeft,ChevronRight,MapPin,ArrowRight,ArrowUpRight,Hammer,UtensilsCrossed,Store,ShieldCheck,Star,Snowflake,Shirt,Footprints,Hotel,Recycle,Calculator,PawPrint,Dumbbell,PartyPopper,GraduationCap,Scale,Scissors,HeartPulse,Car,Flower2,Wrench,Briefcase,Phone,Heart,MessageCircle,Sparkles } from 'lucide-react';
 import { z } from 'zod';
 import { getDirectory } from '@/lib/directory.functions';
 import { subcategories } from '@/lib/subcategories';
@@ -14,7 +14,7 @@ import { Choice,PageError,Missing } from '@/components/directory-ui';
 import { Button } from '@/components/ui/button';
 const options=(data:{q?:string|undefined;categoria?:string|undefined;cidade?:string|undefined})=>queryOptions({queryKey:['directory',data],queryFn:()=>getDirectory({data})});
 export const Route=createFileRoute('/')({validateSearch:z.object({q:z.string().optional(),categoria:z.string().optional(),cidade:z.string().optional()}),loaderDeps:({search})=>search,loader:({context,deps})=>context.queryClient.ensureQueryData(options(deps)),head:()=>head('Seu próximo achado está aqui'),component:Index,errorComponent:PageError,notFoundComponent:Missing});
-function iconFor(slug:string){return slug==='hotel'?Hotel:slug==='sucata'?Recycle:slug==='pets'?PawPrint:slug==='academia'?Dumbbell:slug==='festas'?PartyPopper:slug==='aulas'?GraduationCap:slug==='advogado-contador'?Scale:slug==='contador'?Calculator:slug==='beleza'?Scissors:slug==='saude'?HeartPulse:slug==='transporte'?Car:slug==='funeraria'?Flower2:slug==='calcados'?Footprints:slug==='roupas'?Shirt:slug==='ar-condicionado'?Snowflake:slug==='conserto-de-eletronicos'?Wrench:[Hammer,UtensilsCrossed,Store][['casa-e-obra','comida','lojas'].indexOf(slug)]||Store;}
+function iconFor(slug:string){return slug==='midia'?Camera:slug==='hotel'?Hotel:slug==='sucata'?Recycle:slug==='pets'?PawPrint:slug==='academia'?Dumbbell:slug==='festas'?PartyPopper:slug==='aulas'?GraduationCap:slug==='advogado-contador'?Scale:slug==='contador'?Calculator:slug==='beleza'?Scissors:slug==='saude'?HeartPulse:slug==='transporte'?Car:slug==='funeraria'?Flower2:slug==='calcados'?Footprints:slug==='roupas'?Shirt:slug==='ar-condicionado'?Snowflake:slug==='conserto-de-eletronicos'?Wrench:[Hammer,UtensilsCrossed,Store][['casa-e-obra','comida','lojas'].indexOf(slug)]||Store;}
 function Index(){const search=Route.useSearch();const navigate=Route.useNavigate();const hydrated=useHydrated();const {data}=useSuspenseQuery(options(search));
 const focused=!!search.categoria;const subs=subcategories[search.categoria||''];const picking=!!subs&&search.q===undefined;
 const SubIcon=iconFor(search.categoria||'');const color=`cat-c${Math.max(0,data.categories.findIndex(c=>c.slug===search.categoria))%7}`;const mark=<span className={`sub-icon ${color}`}><SubIcon size={20}/></span>;
